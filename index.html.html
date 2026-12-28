@@ -1,0 +1,2683 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1F4A36" />
+  <title>KESİŞİM 90+ | Kulüp × Kulüp &amp; Kulüp × Ülke</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-top: #1F4A36;
+      --bg-mid: #3B7A57;
+      --bg-bot: #275A40;
+
+      --surface: #FFFFFF;
+      --surface-soft: #F4F7F8;
+      --border: rgba(255, 255, 255, 0.7);
+      --border-soft: #DCE4E8;
+
+      --petrol: #0E4D5B;
+      --petrol-dark: #0A3842;
+      --muted: #526A73;
+      --petrol-tint: #E5F0F2;
+
+      --copper: #C46A3B;
+      --copper-dark: #AA562B;
+      --copper-tint: #F9EDE6;
+
+      --ok: #1A7F64;
+      --ok-bg: #E4F5F0;
+      --bad: #B83B32;
+      --bad-bg: #FDECEB;
+
+      --shadow-card: 0 12px 30px rgba(8, 28, 18, 0.25);
+      --shadow-sm: 0 5px 14px rgba(8, 28, 18, 0.16);
+      --shadow-copper: 0 8px 22px rgba(196, 106, 59, 0.35);
+      --hud-shadow: 0 2px 8px rgba(10, 32, 22, 0.48);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+      color: var(--petrol);
+      font-family: 'Rubik', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+      touch-action: manipulation;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==================== ARKA PLAN KATMANLARI (TIKLAMA GEÇİRGEN) ==================== */
+    .bg-stadium {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .mist {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(36px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .mist-tl {
+      width: 420px;
+      height: 360px;
+      top: -150px;
+      left: -140px;
+      background: radial-gradient(circle, rgba(240, 252, 244, 0.14) 0%, rgba(240, 252, 244, 0.05) 50%, transparent 72%);
+    }
+    .mist-tr {
+      width: 420px;
+      height: 360px;
+      top: -150px;
+      right: -140px;
+      background: radial-gradient(circle, rgba(240, 252, 244, 0.14) 0%, rgba(240, 252, 244, 0.05) 50%, transparent 72%);
+    }
+
+    .bokeh-layer {
+      position: fixed;
+      inset: 0;
+      opacity: 0.14;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .bokeh { position: absolute; border-radius: 50%; }
+    .b1  { width: 112px; height: 112px; top: -18px; left: 4%;   background: rgba(255,253,242,0.85); filter: blur(14px); }
+    .b2  { width: 58px;  height: 58px;  top: 22px;  left: 14%;  background: rgba(220,248,232,0.75); filter: blur(8px); }
+    .b3  { width: 28px;  height: 28px;  top: 56px;  left: 8%;   background: rgba(255,253,242,0.9);  filter: blur(4px); }
+    .b4  { width: 42px;  height: 42px;  top: 8px;   left: 26%;  background: rgba(220,248,232,0.65); filter: blur(7px); }
+    .b5  { width: 18px;  height: 18px;  top: 88px;  left: 20%;  background: rgba(255,253,242,0.8);  filter: blur(4px); }
+    .b6  { width: 84px;  height: 84px;  top: 40px;  left: -24px;background: rgba(255,253,242,0.6);  filter: blur(12px); }
+    .b7  { width: 28px;  height: 28px;  top: 120px; left: 6%;   background: rgba(220,248,232,0.65); filter: blur(5px); }
+    .b8  { width: 112px; height: 112px; top: -22px; right: 5%;  background: rgba(255,253,242,0.85); filter: blur(14px); }
+    .b9  { width: 58px;  height: 58px;  top: 26px;  right: 16%; background: rgba(220,248,232,0.75); filter: blur(8px); }
+    .b10 { width: 42px;  height: 42px;  top: 64px;  right: 7%;  background: rgba(255,253,242,0.85); filter: blur(6px); }
+    .b11 { width: 18px;  height: 18px;  top: 14px;  right: 28%; background: rgba(220,248,232,0.7);  filter: blur(4px); }
+    .b12 { width: 84px;  height: 84px;  top: 44px;  right: -20px;background: rgba(255,253,242,0.6); filter: blur(12px); }
+    .b13 { width: 28px;  height: 28px;  top: 102px; right: 20%; background: rgba(255,253,242,0.75); filter: blur(5px); }
+    .b14 { width: 18px;  height: 18px;  top: 128px; right: 9%;  background: rgba(220,248,232,0.7);  filter: blur(4px); }
+
+    /* 3x6 LED Stadyum Projektörleri (22° içe eğimli) */
+    .floodlight-rig {
+      position: fixed;
+      top: -10px;
+      width: 170px;
+      height: 150px;
+      pointer-events: none;
+      z-index: 0;
+      animation: floodBreathe 6.5s ease-in-out infinite alternate;
+    }
+    .floodlight-rig.left { left: -34px; transform-origin: 34px 20px; }
+    .floodlight-rig.right { right: -34px; transform-origin: 136px 20px; animation-delay: -3.2s; }
+    @keyframes floodBreathe {
+      0%   { opacity: 0.9; filter: brightness(0.98); }
+      100% { opacity: 1;   filter: brightness(1.06); }
+    }
+
+    .flood-panel {
+      position: absolute;
+      top: 14px;
+      width: 108px;
+      height: 54px;
+      padding: 6px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(16, 36, 28, 0.56) 0%, rgba(12, 28, 22, 0.42) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 8px 24px rgba(10, 28, 20, 0.32), 0 0 36px 10px rgba(235, 250, 255, 0.32);
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 4px;
+      place-items: center;
+      pointer-events: none;
+    }
+    .floodlight-rig.left .flood-panel { left: 28px; transform: rotate(22deg); }
+    .floodlight-rig.right .flood-panel { right: 28px; transform: rotate(-22deg); }
+
+    .flood-led {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #FFFFFF 0%, #F4FCFF 42%, rgba(208, 240, 255, 0.55) 72%, transparent 100%);
+      box-shadow: 0 0 6px 2px rgba(255, 255, 255, 0.9), 0 0 14px 4px rgba(220, 246, 255, 0.52);
+    }
+
+    .flood-beam {
+      position: fixed;
+      top: 10px;
+      width: 380px;
+      height: 440px;
+      pointer-events: none;
+      filter: blur(26px);
+      transform-origin: top center;
+      z-index: 0;
+    }
+    .flood-beam.left {
+      left: -120px;
+      background: conic-gradient(from 118deg at 36% 6%, transparent 0deg, rgba(244,253,255,0.22) 18deg, rgba(232,250,246,0.14) 36deg, rgba(220,248,236,0.05) 54deg, transparent 68deg);
+      transform: rotate(-6deg);
+    }
+    .flood-beam.right {
+      right: -120px;
+      background: conic-gradient(from 174deg at 64% 6%, transparent 0deg, rgba(220,248,236,0.05) 14deg, rgba(232,250,246,0.14) 32deg, rgba(244,253,255,0.22) 50deg, transparent 68deg);
+      transform: rotate(6deg);
+    }
+
+    body.mode-2p-active .floodlight-rig { opacity: 0.45; transform: scale(0.84); }
+    body.mode-2p-active .flood-beam { opacity: 0.42; }
+
+    .bg-pitch-svg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ==================== UYGULAMA İSKELETİ ==================== */
+    #app-stage {
+      position: relative;
+      z-index: 10;
+      pointer-events: auto;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #app-shell {
+      position: relative;
+      z-index: 10;
+      pointer-events: auto;
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 520px) {
+      #app-shell {
+        height: min(100dvh, 880px);
+        border-radius: 30px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        box-shadow: 0 24px 64px rgba(10, 30, 20, 0.36);
+      }
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+      position: relative;
+      z-index: 10;
+    }
+    .screen.active {
+      display: flex;
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #screen-home {
+      display: flex;
+      opacity: 1;
+    }
+    #screen-home:not(.active) {
+      display: none;
+    }
+
+    .hidden { display: none !important; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      border-radius: 20px;
+    }
+    .card-soft {
+      background: var(--surface-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+    }
+
+    .hud-text { color: #FFFFFF; text-shadow: var(--hud-shadow); }
+    .hud-sub { color: rgba(255, 255, 255, 0.9); text-shadow: var(--hud-shadow); }
+    .section-label {
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      margin: 0 0 6px 4px;
+      text-shadow: var(--hud-shadow);
+    }
+
+    .scroll-y {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .scroll-y::-webkit-scrollbar { display: none; }
+
+    button {
+      font-family: 'Rubik', sans-serif;
+      cursor: pointer;
+      touch-action: manipulation;
+      border: none;
+      outline: none;
+      transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    button:active:not(:disabled) { transform: scale(0.97); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(10, 30, 20, 0.18);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      flex-shrink: 0;
+    }
+    .btn-icon:hover:not(:disabled) { background: rgba(255, 255, 255, 0.28); }
+
+    .btn-copper {
+      min-height: 52px;
+      border-radius: 16px;
+      background: var(--copper);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.03em;
+      box-shadow: var(--shadow-copper);
+      padding: 0 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-copper:hover:not(:disabled) { background: var(--copper-dark); }
+
+    .btn-white {
+      min-height: 46px;
+      border-radius: 14px;
+      background: var(--surface);
+      color: var(--petrol);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      font-weight: 600;
+      font-size: 14px;
+      padding: 0 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* Home Mode Cards */
+    .mode-card {
+      width: 100%;
+      min-height: 82px;
+      padding: 16px 18px;
+      border-radius: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+    }
+    .mode-card-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .mode-solo .mode-card-icon { background: var(--copper-tint); color: var(--copper); }
+    .mode-2p .mode-card-icon { background: var(--petrol-tint); color: var(--petrol); }
+
+    /* Pill selectors */
+    .pill-grid { display: grid; gap: 8px; }
+    .pill-btn {
+      min-height: 46px;
+      border-radius: 13px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-soft);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.25;
+      text-align: center;
+    }
+    .pill-btn.active {
+      background: var(--copper);
+      border-color: var(--copper);
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(196, 106, 59, 0.28);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--petrol);
+      box-shadow: var(--shadow-sm);
+    }
+    .badge-copper {
+      background: var(--copper);
+      border-color: var(--copper);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-copper);
+    }
+
+    /* Countdown Overlay */
+    #countdown-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(20, 48, 35, 0.84);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      pointer-events: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    #countdown-overlay.active {
+      display: flex;
+      pointer-events: auto;
+    }
+    #countdown-number {
+      font-size: 108px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      color: #FFFFFF;
+      text-shadow: 0 6px 24px rgba(10, 30, 20, 0.45);
+    }
+    .pop-in { animation: popIn 0.36s cubic-bezier(0.22, 1.35, 0.36, 1) forwards; }
+    @keyframes popIn {
+      0% { transform: scale(0.45); opacity: 0; }
+      60% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .shake { animation: shakeAnim 0.34s ease; }
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      55% { transform: translateX(6px); }
+      80% { transform: translateX(-3px); }
+    }
+
+    /* Solo Matchup */
+    .matchup-box {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+      padding: 0 16px;
+    }
+    .entity-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      border-radius: 20px;
+      padding: 15px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-height: 146px;
+    }
+    .x-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--copper);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+      box-shadow: var(--shadow-copper);
+    }
+
+    /* Timer bar */
+    .timer-track {
+      width: 100%;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.24);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 99px;
+      background: #FFFFFF;
+      transition: width 0.1s linear, background-color 0.2s ease;
+    }
+    .timer-urgent { background: var(--copper) !important; animation: pulseBar 0.45s ease infinite alternate; }
+    @keyframes pulseBar { from { opacity: 1; } to { opacity: 0.7; } }
+
+    /* MCQ options */
+    .opt-btn {
+      width: 100%;
+      min-height: 52px;
+      border-radius: 15px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      color: var(--petrol);
+      font-size: 15px;
+      font-weight: 600;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .opt-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: var(--petrol-tint);
+      color: var(--petrol);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+    .opt-btn.correct .opt-letter { background: var(--ok); color: #FFFFFF; }
+    .opt-btn.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+    .opt-btn.wrong .opt-letter { background: var(--bad); color: #FFFFFF; }
+
+    /* Autocomplete */
+    .ac-list { display: flex; flex-direction: column; gap: 6px; max-height: 190px; overflow-y: auto; }
+    .ac-item {
+      width: 100%;
+      min-height: 46px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      color: var(--petrol);
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+    }
+
+    /* 2P Split Screen */
+    .p-zone {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 10px 12px;
+      position: relative;
+      overflow: hidden;
+    }
+    #p1-zone { transform: rotate(180deg); border-top: 2px solid rgba(196, 106, 59, 0.78); }
+    #p2-zone { border-top: 2px solid rgba(255, 255, 255, 0.35); }
+    .center-strip {
+      height: 46px;
+      flex-shrink: 0;
+      background: rgba(12, 36, 26, 0.65);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      z-index: 12;
+    }
+    .pick-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 4px;
+      flex: 1;
+      min-height: 0;
+      align-content: start;
+    }
+    .pick-grid.countries { grid-template-columns: repeat(3, 1fr); }
+    .pick-tile {
+      min-height: 54px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      color: var(--petrol);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 3px;
+      gap: 2px;
+      position: relative;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .pick-tile.locked { opacity: 0.42; border-style: dashed; }
+    .lock-badge {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 1px;
+      font-size: 8.5px;
+      background: var(--copper-tint);
+      color: var(--copper);
+      border-radius: 5px;
+      padding: 1px 3px;
+      font-weight: 700;
+    }
+
+    .buzzer-btn {
+      width: 100%;
+      flex: 1;
+      max-height: 140px;
+      border-radius: 22px;
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      background: var(--copper);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-copper);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .buzzer-btn:hover:not(:disabled) { background: var(--copper-dark); }
+
+    .p-opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex: 1; min-height: 0; }
+    .p-opt-btn {
+      min-height: 48px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      color: var(--petrol);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 8px;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ARKA PLAN: Stadyum Sisi, 3x6 LED Projektörler & %14 Bokeh -->
+  <div class="bg-stadium" aria-hidden="true"></div>
+  <div class="mist mist-tl" aria-hidden="true"></div>
+  <div class="mist mist-tr" aria-hidden="true"></div>
+  <div class="flood-beam left" aria-hidden="true"></div>
+  <div class="flood-beam right" aria-hidden="true"></div>
+
+  <div class="floodlight-rig left" aria-hidden="true">
+    <div class="flood-panel">
+      <span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span>
+      <span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span>
+      <span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span>
+    </div>
+  </div>
+  <div class="floodlight-rig right" aria-hidden="true">
+    <div class="flood-panel">
+      <span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span>
+      <span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span>
+      <span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span>
+    </div>
+  </div>
+
+  <div class="bokeh-layer" aria-hidden="true">
+    <span class="bokeh b1"></span><span class="bokeh b2"></span><span class="bokeh b3"></span>
+    <span class="bokeh b4"></span><span class="bokeh b5"></span><span class="bokeh b6"></span>
+    <span class="bokeh b7"></span><span class="bokeh b8"></span><span class="bokeh b9"></span>
+    <span class="bokeh b10"></span><span class="bokeh b11"></span><span class="bokeh b12"></span>
+    <span class="bokeh b13"></span><span class="bokeh b14"></span>
+  </div>
+
+  <!-- ARKA PLAN: Saha Çizgileri (%16 Opaklık) -->
+  <svg class="bg-pitch-svg" viewBox="0 0 480 860" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g stroke="rgba(255,255,255,0.16)" stroke-width="1.75" fill="none">
+      <rect x="24" y="24" width="432" height="812" rx="4" />
+      <line x1="24" y1="430" x2="456" y2="430" />
+      <circle cx="240" cy="430" r="68" />
+      <circle cx="240" cy="430" r="3.5" fill="rgba(255,255,255,0.16)" />
+      <rect x="114" y="24" width="252" height="124" />
+      <rect x="178" y="24" width="124" height="44" />
+      <path d="M 192 148 A 56 56 0 0 0 288 148" />
+      <rect x="114" y="712" width="252" height="124" />
+      <rect x="178" y="792" width="124" height="44" />
+      <path d="M 192 712 A 56 56 0 0 1 288 712" />
+      <path d="M 24 44 A 20 20 0 0 0 44 24" />
+      <path d="M 436 24 A 20 20 0 0 0 456 44" />
+      <path d="M 24 816 A 20 20 0 0 1 44 836" />
+      <path d="M 436 836 A 20 20 0 0 1 456 816" />
+    </g>
+  </svg>
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- 3-2-1 GERİ SAYIM -->
+  <div id="countdown-overlay">
+    <div id="countdown-label" class="hud-sub" style="font-size:13px; font-weight:700; letter-spacing:0.14em; margin-bottom:8px;">HAZIRLAN</div>
+    <div id="countdown-number">3</div>
+    <div id="countdown-sub" class="hud-text" style="font-size:14px; font-weight:600; margin-top:12px;"></div>
+  </div>
+
+  <!-- ANA UYGULAMA -->
+  <div id="app-stage">
+    <div id="app-shell">
+
+      <!-- EKRAN 1: GİRİŞ -->
+      <section id="screen-home" class="screen active">
+        <div style="display:flex; justify-content:flex-end; padding:16px 16px 0;">
+          <button class="btn-icon sound-toggle-btn" title="Ses Aç/Kapat" aria-label="Ses Aç/Kapat"></button>
+        </div>
+
+        <div style="flex:1; display:flex; flex-direction:column; justify-content:center; padding:0 20px 28px; gap:22px;">
+          <div style="text-align:center;">
+            <div style="display:inline-flex; justify-content:center; margin-bottom:10px;">
+              <svg width="78" height="48" viewBox="0 0 78 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="28" cy="24" r="19" stroke="#FFFFFF" stroke-width="4.5" fill="rgba(255,255,255,0.08)" />
+                <circle cx="50" cy="24" r="19" stroke="#C46A3B" stroke-width="4.5" fill="rgba(196,106,59,0.14)" />
+              </svg>
+            </div>
+            <h1 class="hud-text" style="margin:0; font-size:44px; font-weight:800; letter-spacing:-0.03em; line-height:1;">
+              KESİŞİM <span style="color:#C46A3B;">90+</span>
+            </h1>
+            <p class="hud-sub" style="margin:8px 0 0; font-size:12.5px; font-weight:600; letter-spacing:0.14em;">
+              36 KULÜP • 250+ FUTBOLCU
+            </p>
+          </div>
+
+          <div class="card" style="display:grid; grid-template-columns:1fr 1fr 1fr; padding:14px 8px; text-align:center;">
+            <div>
+              <div id="stat-best-score" style="font-size:24px; font-weight:800; color:var(--copper); line-height:1.1;">0</div>
+              <div style="font-size:11px; font-weight:600; color:var(--muted); margin-top:2px;">REKOR</div>
+            </div>
+            <div style="border-left:1px solid var(--border-soft); border-right:1px solid var(--border-soft);">
+              <div id="stat-best-streak" style="font-size:24px; font-weight:800; color:var(--petrol); line-height:1.1;">0</div>
+              <div style="font-size:11px; font-weight:600; color:var(--muted); margin-top:2px;">EN İYİ SERİ</div>
+            </div>
+            <div>
+              <div id="stat-total-correct" style="font-size:24px; font-weight:800; color:var(--petrol); line-height:1.1;">0</div>
+              <div style="font-size:11px; font-weight:600; color:var(--muted); margin-top:2px;">DOĞRU</div>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <button id="btn-go-solo-setup" class="mode-card mode-solo">
+              <div class="mode-card-icon" id="icon-solo-wrap"></div>
+              <div style="flex:1;">
+                <div style="font-size:18px; font-weight:700; color:var(--petrol);">TEK KİŞİLİK</div>
+                <div style="font-size:13px; color:var(--muted); margin-top:2px;">Kendi rekorunu kır</div>
+              </div>
+              <div id="icon-arrow-solo" style="color:var(--copper);"></div>
+            </button>
+
+            <button id="btn-go-2p-setup" class="mode-card mode-2p">
+              <div class="mode-card-icon" id="icon-2p-wrap"></div>
+              <div style="flex:1;">
+                <div style="font-size:18px; font-weight:700; color:var(--petrol);">2 KİŞİLİK</div>
+                <div style="font-size:13px; color:var(--muted); margin-top:2px;">Aynı telefonda kapış</div>
+              </div>
+              <div id="icon-arrow-2p" style="color:var(--petrol);"></div>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- EKRAN 2: TEK KİŞİLİK KURULUM -->
+      <section id="screen-solo-setup" class="screen">
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 16px;">
+          <button class="btn-icon" id="btn-solo-setup-back" aria-label="Geri"></button>
+          <h2 class="hud-text" style="font-size:19px; font-weight:700; margin:0;">TEK KİŞİLİK</h2>
+          <button class="btn-icon sound-toggle-btn" aria-label="Ses"></button>
+        </div>
+
+        <div class="scroll-y" style="flex:1; padding:4px 16px 20px; display:flex; flex-direction:column; gap:12px;">
+          <div>
+            <div class="section-label">EŞLEŞME TÜRÜ</div>
+            <div class="card" style="padding:10px;">
+              <div class="pill-grid" style="grid-template-columns:1fr 1fr;" data-solo-opt="matchType">
+                <button class="pill-btn active" data-val="club_club">
+                  <span>KULÜP × KULÜP</span>
+                  <span style="font-size:10.5px; font-weight:500; opacity:0.85;">İki takımda da oynayan</span>
+                </button>
+                <button class="pill-btn" data-val="club_country">
+                  <span>KULÜP × ÜLKE</span>
+                  <span style="font-size:10.5px; font-weight:500; opacity:0.85;">Takım &amp; milliyet</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-label">CEVAP TÜRÜ</div>
+            <div class="card" style="padding:10px;">
+              <div class="pill-grid" style="grid-template-columns:1fr 1fr;" data-solo-opt="mode">
+                <button class="pill-btn active" data-val="mcq">
+                  <span>4 ŞIKLI HIZLI</span>
+                  <span style="font-size:10.5px; font-weight:500; opacity:0.85;">Dokun ve geç</span>
+                </button>
+                <button class="pill-btn" data-val="type">
+                  <span>İSİM YAZ</span>
+                  <span style="font-size:10.5px; font-weight:500; opacity:0.85;">Otomatik tamamlama</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-label">TUR SÜRESİ</div>
+            <div class="card" style="padding:10px;">
+              <div class="pill-grid" style="grid-template-columns:repeat(4,1fr);" data-solo-opt="time">
+                <button class="pill-btn" data-val="5">5 SN</button>
+                <button class="pill-btn active" data-val="12">12 SN</button>
+                <button class="pill-btn" data-val="15">15 SN</button>
+                <button class="pill-btn" data-val="0">SÜRESİZ</button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-label">LİG HAVUZU</div>
+            <div class="card" style="padding:10px;">
+              <div class="pill-grid" style="grid-template-columns:1fr;" data-solo-opt="pool">
+                <button class="pill-btn active" data-val="ALL" style="flex-direction:row; justify-content:space-between; padding:0 14px;">
+                  <span>Karışık (Hepsi - 36 Kulüp)</span>
+                  <span style="font-size:10.5px; font-weight:500; opacity:0.88;">Tüm ligler</span>
+                </button>
+                <button class="pill-btn" data-val="TR" style="flex-direction:row; justify-content:space-between; padding:0 14px;">
+                  <span>Süper Lig Ağırlıklı</span>
+                  <span style="font-size:10.5px; font-weight:500; opacity:0.88;">8 Süper Lig kulübü</span>
+                </button>
+                <button class="pill-btn" data-val="EU" style="flex-direction:row; justify-content:space-between; padding:0 14px;">
+                  <span>Avrupa Devleri &amp; Köprü Kulüpler</span>
+                  <span style="font-size:10.5px; font-weight:500; opacity:0.88;">28 Avrupa kulübü</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="solo-pool-count" class="hud-sub" style="text-align:center; font-size:12px; font-weight:500;"></div>
+          <button id="btn-start-solo" class="btn-copper" style="width:100%; margin-top:auto;">BAŞLA</button>
+        </div>
+      </section>
+
+      <!-- EKRAN 3: 2 KİŞİLİK KURULUM -->
+      <section id="screen-2p-setup" class="screen">
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 16px;">
+          <button class="btn-icon" id="btn-2p-setup-back" aria-label="Geri"></button>
+          <h2 class="hud-text" style="font-size:19px; font-weight:700; margin:0;">2 KİŞİLİK</h2>
+          <button class="btn-icon sound-toggle-btn" aria-label="Ses"></button>
+        </div>
+
+        <div class="scroll-y" style="flex:1; padding:4px 16px 20px; display:flex; flex-direction:column; gap:11px;">
+          <div>
+            <div class="section-label">EŞLEŞME TÜRÜ</div>
+            <div class="card" style="padding:10px;">
+              <div class="pill-grid" style="grid-template-columns:1fr 1fr;" data-p2-opt="matchType">
+                <button class="pill-btn active" data-val="club_club">
+                  <span>KULÜP × KULÜP</span>
+                  <span style="font-size:10.5px; font-weight:500; opacity:0.85;">İkisi de kulüp seçer</span>
+                </button>
+                <button class="pill-btn" data-val="club_country">
+                  <span>KULÜP × ÜLKE</span>
+                  <span style="font-size:10.5px; font-weight:500; opacity:0.85;">Biri kulüp, biri ülke</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-label">CEVAP TÜRÜ</div>
+            <div class="card" style="padding:10px;">
+              <div class="pill-grid" style="grid-template-columns:1fr 1fr;" data-p2-opt="mode">
+                <button class="pill-btn active" data-val="verbal">
+                  <span>SÖZLÜ HAKEMLİ</span>
+                  <span style="font-size:10.5px; font-weight:500; opacity:0.85;">BAS! ve söyle</span>
+                </button>
+                <button class="pill-btn" data-val="mcq">
+                  <span>4 ŞIKLI HIZLI</span>
+                  <span style="font-size:10.5px; font-weight:500; opacity:0.85;">İlk basan çözer</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-label">TUR SÜRESİ</div>
+            <div class="card" style="padding:10px;">
+              <div class="pill-grid" style="grid-template-columns:repeat(4,1fr);" data-p2-opt="time">
+                <button class="pill-btn" data-val="5">5 SN</button>
+                <button class="pill-btn active" data-val="12">12 SN</button>
+                <button class="pill-btn" data-val="15">15 SN</button>
+                <button class="pill-btn" data-val="0">SÜRESİZ</button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-label">HEDEF SKOR</div>
+            <div class="card" style="padding:10px;">
+              <div class="pill-grid" style="grid-template-columns:repeat(3,1fr);" data-p2-opt="target">
+                <button class="pill-btn active" data-val="3">3</button>
+                <button class="pill-btn" data-val="5">5</button>
+                <button class="pill-btn" data-val="7">7</button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-label">LİG HAVUZU</div>
+            <div class="card" style="padding:10px;">
+              <div class="pill-grid" style="grid-template-columns:repeat(3,1fr);" data-p2-opt="pool">
+                <button class="pill-btn active" data-val="ALL">Karışık (36)</button>
+                <button class="pill-btn" data-val="TR">Süper Lig</button>
+                <button class="pill-btn" data-val="EU">Avrupa</button>
+              </div>
+            </div>
+          </div>
+
+          <button id="btn-start-2p" class="btn-copper" style="width:100%; margin-top:auto;">BAŞLA</button>
+        </div>
+      </section>
+
+      <!-- EKRAN 4: SOLO OYUN -->
+      <section id="screen-solo" class="screen">
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 16px 8px; gap:8px;">
+          <button class="btn-icon" id="btn-solo-exit" aria-label="Menüye Dön"></button>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span class="badge badge-copper" id="solo-score-badge">0 Puan</span>
+            <span class="badge" id="solo-streak-badge">x1</span>
+            <span class="badge" id="solo-lives-wrap" style="gap:3px;"></span>
+          </div>
+          <button class="btn-icon sound-toggle-btn" aria-label="Ses"></button>
+        </div>
+
+        <div style="padding:0 16px 10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:700; margin-bottom:5px;">
+            <span id="solo-round-label" class="hud-sub">TUR 1</span>
+            <span id="solo-time-text" class="hud-text">12.0 sn</span>
+          </div>
+          <div id="solo-timer-track" class="timer-track">
+            <div id="solo-timer-fill" class="timer-fill"></div>
+          </div>
+        </div>
+
+        <div class="scroll-y" style="flex:1; display:flex; flex-direction:column; gap:12px; padding-bottom:16px;">
+          <div class="matchup-box">
+            <div id="solo-left-card" class="entity-card"></div>
+            <div class="x-badge">×</div>
+            <div id="solo-right-card" class="entity-card"></div>
+          </div>
+
+          <div style="padding:0 16px; display:flex; flex-direction:column; gap:8px;">
+            <div style="display:flex; gap:8px;">
+              <button id="btn-solo-hint" class="btn-white" style="flex:1;"></button>
+              <button id="btn-solo-pass" class="btn-white" style="flex:1;"></button>
+            </div>
+            <div id="solo-hint-box" class="card hidden" style="padding:10px 14px; font-size:13px; font-weight:600; color:var(--petrol); text-align:center; line-height:1.4; border-left:4px solid var(--copper);"></div>
+          </div>
+
+          <div id="solo-mcq-area" style="padding:0 16px; display:flex; flex-direction:column; gap:8px;"></div>
+
+          <div id="solo-type-area" class="hidden" style="padding:0 16px; display:flex; flex-direction:column; gap:8px;">
+            <div style="display:flex; gap:8px;">
+              <input id="solo-type-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false"
+                placeholder="Futbolcu adını yaz..."
+                style="flex:1; min-height:50px; border-radius:14px; border:1px solid var(--border); background:#FFFFFF; color:var(--petrol); font-family:'Rubik',sans-serif; font-size:15px; font-weight:500; padding:0 14px; outline:none; box-shadow:var(--shadow-sm);" />
+              <button id="btn-solo-submit" class="btn-copper" style="min-height:50px; padding:0 18px;">Gönder</button>
+            </div>
+            <div id="solo-ac-list" class="ac-list"></div>
+          </div>
+
+          <div id="solo-feedback" class="card hidden" style="margin:0 16px; padding:14px; display:flex; flex-direction:column; gap:8px;">
+            <div id="solo-feedback-title" style="font-size:18px; font-weight:700;"></div>
+            <div id="solo-feedback-desc" style="font-size:13px; color:var(--muted); line-height:1.45;"></div>
+            <button id="btn-solo-next" class="btn-copper" style="width:100%;">SONRAKİ TUR</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- EKRAN 5: SOLO SONUÇ -->
+      <section id="screen-solo-over" class="screen" style="justify-content:center; align-items:center; padding:20px;">
+        <div class="card" style="width:100%; max-height:92%; display:flex; flex-direction:column; padding:22px 18px; text-align:center; gap:12px;">
+          <div id="over-trophy-wrap" style="display:flex; justify-content:center; color:var(--copper);"></div>
+          <div style="font-size:26px; font-weight:800; color:var(--petrol); line-height:1.1;">Maç Bitti</div>
+          <div id="over-new-record" class="badge badge-copper hidden" style="margin:0 auto;">Yeni Rekor</div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+            <div class="card-soft" style="padding:10px 6px;">
+              <div style="font-size:10px; color:var(--muted); font-weight:700;">SKOR</div>
+              <div id="over-score" style="font-size:24px; font-weight:800; color:var(--copper);">0</div>
+            </div>
+            <div class="card-soft" style="padding:10px 6px;">
+              <div style="font-size:10px; color:var(--muted); font-weight:700;">EN UZUN SERİ</div>
+              <div id="over-streak" style="font-size:24px; font-weight:800; color:var(--petrol);">0</div>
+            </div>
+            <div class="card-soft" style="padding:10px 6px;">
+              <div style="font-size:10px; color:var(--muted); font-weight:700;">DOĞRU / TOPLAM</div>
+              <div id="over-correct" style="font-size:20px; font-weight:800; color:var(--ok);">0/0</div>
+            </div>
+          </div>
+
+          <div id="over-history" class="scroll-y" style="max-height:150px; display:flex; flex-direction:column; gap:6px; text-align:left;"></div>
+
+          <button id="btn-over-retry" class="btn-copper" style="width:100%;">TEKRAR OYNA</button>
+          <button id="btn-over-menu" class="btn-white" style="width:100%;">ANA MENÜ</button>
+        </div>
+      </section>
+
+      <!-- EKRAN 6: 2P BÖLÜNMÜŞ EKRAN -->
+      <section id="screen-2p" class="screen">
+        <div id="p1-zone" class="p-zone"></div>
+        <div class="center-strip">
+          <button class="btn-icon" id="btn-2p-exit" style="width:32px; height:32px; border-radius:9px;" aria-label="Çıkış"></button>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="hud-sub" style="font-size:11px; font-weight:700;">OYUNCU 1</span>
+            <span id="p2-strip-score" class="hud-text" style="font-size:19px; font-weight:800;">0 - 0</span>
+            <span class="hud-sub" style="font-size:11px; font-weight:700;">OYUNCU 2</span>
+            <span id="p2-strip-round" class="badge badge-copper" style="font-size:10px; padding:2px 7px;">T1</span>
+          </div>
+          <button class="btn-icon sound-toggle-btn" style="width:32px; height:32px; border-radius:9px;" aria-label="Ses"></button>
+        </div>
+        <div id="p2-zone" class="p-zone"></div>
+      </section>
+
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    // ==================== 1. ÖZEL SVG İKONLAR (SIFIR EMOJİ) ====================
+    var ICONS = {
+      soundOn: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
+      soundOff: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>',
+      back: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>',
+      arrowR: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>',
+      user: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+      users: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+      heartFull: '<svg width="14" height="14" viewBox="0 0 24 24" fill="#C46A3B" stroke="#C46A3B" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+      heartEmpty: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B7C4CE" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+      bulb: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.7.6 1 1.4 1 2.3h6c0-.9.3-1.7 1-2.3A7 7 0 0 0 12 2z"/></svg>',
+      skip: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>',
+      lock: '<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+      trophy: '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg>',
+      check: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+      shield: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+      flag: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>'
+    };
+
+    // ==================== 2. 36 KULÜP (TELİFSİZ METALİK ÇERÇEVELİ KALKANLAR) ====================
+    var CLUBS = {
+      // Süper Lig (8)
+      BJK: { code: "BJK", name: "Beşiktaş",            league: "TR", c1: "#181C20", c2: "#FFFFFF", pat: "vstripe" },
+      GS:  { code: "GS",  name: "Galatasaray",         league: "TR", c1: "#A90432", c2: "#FDB912", pat: "split" },
+      FB:  { code: "FB",  name: "Fenerbahçe",          league: "TR", c1: "#002D72", c2: "#FFED00", pat: "vstripe" },
+      TS:  { code: "TS",  name: "Trabzonspor",         league: "TR", c1: "#721431", c2: "#4AA8E6", pat: "vstripe" },
+      IBF: { code: "IBF", name: "Başakşehir",          league: "TR", c1: "#1A325C", c2: "#F36F21", pat: "diag" },
+      ADS: { code: "ADS", name: "Adana Demirspor",     league: "TR", c1: "#0D2B52", c2: "#47B5FF", pat: "vstripe" },
+      BUR: { code: "BUR", name: "Bursaspor",           league: "TR", c1: "#007A3D", c2: "#FFFFFF", pat: "sash" },
+      ESK: { code: "ESK", name: "Eskişehirspor",       league: "TR", c1: "#1A1A1A", c2: "#D91E2A", pat: "vstripe" },
+      // İngiltere (8)
+      MUN: { code: "MUN", name: "Man United",          league: "EU", c1: "#DA291C", c2: "#FBE122", pat: "split" },
+      MCI: { code: "MCI", name: "Man City",            league: "EU", c1: "#6CABDD", c2: "#1C2C5B", pat: "diag" },
+      LIV: { code: "LIV", name: "Liverpool",           league: "EU", c1: "#C8102E", c2: "#F6EB61", pat: "centerbar" },
+      CHE: { code: "CHE", name: "Chelsea",             league: "EU", c1: "#034694", c2: "#FFFFFF", pat: "centerbar" },
+      ARS: { code: "ARS", name: "Arsenal",             league: "EU", c1: "#EF0107", c2: "#FFFFFF", pat: "split" },
+      TOT: { code: "TOT", name: "Tottenham",           league: "EU", c1: "#FFFFFF", c2: "#132257", pat: "centerbar" },
+      AVL: { code: "AVL", name: "Aston Villa",         league: "EU", c1: "#670E36", c2: "#95BFE5", pat: "split" },
+      NEW: { code: "NEW", name: "Newcastle",           league: "EU", c1: "#1A1A1A", c2: "#FFFFFF", pat: "vstripe" },
+      // İspanya (6)
+      RMA: { code: "RMA", name: "Real Madrid",         league: "EU", c1: "#F4F6F9", c2: "#D4A017", pat: "sash" },
+      BAR: { code: "BAR", name: "Barcelona",           league: "EU", c1: "#004D98", c2: "#A50044", pat: "vstripe" },
+      ATM: { code: "ATM", name: "Atletico Madrid",     league: "EU", c1: "#CB3524", c2: "#272E61", pat: "vstripe" },
+      SEV: { code: "SEV", name: "Sevilla",             league: "EU", c1: "#FFFFFF", c2: "#D4002A", pat: "sash" },
+      VAL: { code: "VAL", name: "Valencia",            league: "EU", c1: "#FFFFFF", c2: "#F37021", pat: "chevron" },
+      VIL: { code: "VIL", name: "Villarreal",          league: "EU", c1: "#FFE114", c2: "#005187", pat: "centerbar" },
+      // İtalya (6)
+      JUV: { code: "JUV", name: "Juventus",            league: "EU", c1: "#181C20", c2: "#FFFFFF", pat: "vstripe" },
+      MIL: { code: "MIL", name: "AC Milan",            league: "EU", c1: "#C81421", c2: "#18181B", pat: "vstripe" },
+      INT: { code: "INT", name: "Inter",               league: "EU", c1: "#010E80", c2: "#3B97D3", pat: "vstripe" },
+      NAP: { code: "NAP", name: "Napoli",              league: "EU", c1: "#0087D1", c2: "#FFFFFF", pat: "centerbar" },
+      ROM: { code: "ROM", name: "Roma",                league: "EU", c1: "#8E1F2F", c2: "#F0BC42", pat: "split" },
+      LAZ: { code: "LAZ", name: "Lazio",               league: "EU", c1: "#87D8F7", c2: "#1A325C", pat: "chevron" },
+      // Almanya, Fransa, Portekiz, Hollanda (8)
+      BAY: { code: "BAY", name: "Bayern Münih",        league: "EU", c1: "#DC052D", c2: "#0066B2", pat: "diag" },
+      DOR: { code: "DOR", name: "Borussia Dortmund",   league: "EU", c1: "#FDE100", c2: "#18181B", pat: "centerbar" },
+      LEV: { code: "LEV", name: "Bayer Leverkusen",    league: "EU", c1: "#E32221", c2: "#18181B", pat: "diag" },
+      PSG: { code: "PSG", name: "PSG",                 league: "EU", c1: "#004170", c2: "#DA291C", pat: "centerbar" },
+      LYO: { code: "LYO", name: "Lyon",                league: "EU", c1: "#FFFFFF", c2: "#1B428A", pat: "sash" },
+      BEN: { code: "BEN", name: "Benfica",             league: "EU", c1: "#D91E2A", c2: "#FFFFFF", pat: "chevron" },
+      POR: { code: "POR", name: "Porto",               league: "EU", c1: "#003893", c2: "#FFFFFF", pat: "vstripe" },
+      AJA: { code: "AJA", name: "Ajax",                league: "EU", c1: "#FFFFFF", c2: "#D2122E", pat: "centerbar" }
+    };
+
+    var COUNTRIES = {
+      TR: "Türkiye", BR: "Brezilya", AR: "Arjantin", FR: "Fransa", PT: "Portekiz",
+      ES: "İspanya", DE: "Almanya", IT: "İtalya", NL: "Hollanda", EN: "İngiltere",
+      BE: "Belçika", HR: "Hırvatistan", RS: "Sırbistan", UY: "Uruguay", CO: "Kolombiya",
+      NG: "Nijerya", SN: "Senegal", CI: "Fildişi Sahili", CM: "Kamerun", GH: "Gana",
+      EG: "Mısır", MA: "Fas", DZ: "Cezayir", SE: "İsveç", NO: "Norveç",
+      PL: "Polonya", DK: "Danimarka", AT: "Avusturya", CH: "İsviçre", KR: "Güney Kore",
+      JP: "Japonya", CZ: "Çekya", WL: "Galler", SC: "İskoçya", UA: "Ukrayna",
+      AM: "Ermenistan", BA: "Bosna Hersek", SK: "Slovakya", ME: "Karadağ", MX: "Meksika",
+      CL: "Şili", EC: "Ekvador", US: "ABD", CA: "Kanada", HU: "Macaristan",
+      GR: "Yunanistan", GA: "Gabon", ML: "Mali"
+    };
+
+    function shieldSVG(club, size) {
+      size = size || 52;
+      var c1 = club.c1, c2 = club.c2, pat = club.pat || "split", code = club.code;
+      var clipId = "sh_" + code + "_" + size + "_" + Math.floor(Math.random() * 9999);
+      var inner = '<rect x="0" y="0" width="64" height="64" fill="' + c1 + '"/>';
+      if (pat === "vstripe") {
+        inner += '<rect x="14" y="0" width="11" height="64" fill="' + c2 + '"/><rect x="39" y="0" width="11" height="64" fill="' + c2 + '"/>';
+      } else if (pat === "split") {
+        inner += '<rect x="32" y="0" width="32" height="64" fill="' + c2 + '"/>';
+      } else if (pat === "diag") {
+        inner += '<polygon points="0,64 64,0 64,64" fill="' + c2 + '"/>';
+      } else if (pat === "sash") {
+        inner += '<polygon points="0,54 54,0 64,0 64,12 12,64 0,64" fill="' + c2 + '"/>';
+      } else if (pat === "chevron") {
+        inner += '<polygon points="0,28 32,48 64,28 64,42 32,62 0,42" fill="' + c2 + '"/>';
+      } else if (pat === "centerbar") {
+        inner += '<rect x="23" y="0" width="18" height="64" fill="' + c2 + '"/>';
+      }
+      return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">'
+        + '<defs><clipPath id="' + clipId + '"><path d="M32 7L52 15V29.5C52 42.4 43.2 51.8 32 55.8C20.8 51.8 12 42.4 12 29.5V15L32 7Z"/></clipPath></defs>'
+        + '<path d="M32 3.5L56.5 13V30C56.5 45.2 46 56.2 32 60.8C18 56.2 7.5 45.2 7.5 30V13L32 3.5Z" fill="#0B2229" stroke="#C9D6DC" stroke-width="2.2"/>'
+        + '<g clip-path="url(#' + clipId + ')">' + inner + '<rect x="0" y="0" width="64" height="24" fill="#FFFFFF" fill-opacity="0.16"/></g>'
+        + '<path d="M32 7L52 15V29.5C52 42.4 43.2 51.8 32 55.8C20.8 51.8 12 42.4 12 29.5V15L32 7Z" stroke="rgba(255,255,255,0.55)" stroke-width="1.2"/>'
+        + '<rect x="13" y="23.5" width="38" height="17" rx="5.5" fill="rgba(10,24,30,0.9)" stroke="rgba(255,255,255,0.35)" stroke-width="1"/>'
+        + '<text x="32" y="35.6" text-anchor="middle" fill="#FFFFFF" font-family="Rubik,sans-serif" font-size="11.5" font-weight="800" letter-spacing="0.4">' + code + '</text>'
+        + '</svg>';
+    }
+
+    function flagSVG(code, w, h) {
+      w = w || 44; h = h || 30;
+      var maps = {
+        TR: '<rect width="30" height="20" fill="#E30A17"/><circle cx="12" cy="10" r="4.5" fill="#fff"/><circle cx="13.4" cy="10" r="3.6" fill="#E30A17"/>',
+        BR: '<rect width="30" height="20" fill="#009B3A"/><polygon points="15,2 27,10 15,18 3,10" fill="#FEDF00"/><circle cx="15" cy="10" r="4" fill="#002776"/>',
+        AR: '<rect width="30" height="6.7" fill="#74ACDF"/><rect y="6.7" width="30" height="6.6" fill="#fff"/><rect y="13.3" width="30" height="6.7" fill="#74ACDF"/><circle cx="15" cy="10" r="2.2" fill="#F6B40E"/>',
+        FR: '<rect width="10" height="20" fill="#002395"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ED2939"/>',
+        DE: '<rect width="30" height="6.7" fill="#18181B"/><rect y="6.7" width="30" height="6.6" fill="#DD0000"/><rect y="13.3" width="30" height="6.7" fill="#FFCE00"/>',
+        EN: '<rect width="30" height="20" fill="#fff"/><rect x="13" width="4" height="20" fill="#CE1124"/><rect y="8" width="30" height="4" fill="#CE1124"/>',
+        ES: '<rect width="30" height="5" fill="#AA151B"/><rect y="5" width="30" height="10" fill="#F1BF00"/><rect y="15" width="30" height="5" fill="#AA151B"/>',
+        IT: '<rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#CE2B37"/>',
+        PT: '<rect width="12" height="20" fill="#006600"/><rect x="12" width="18" height="20" fill="#FF0000"/><circle cx="12" cy="10" r="3.4" fill="#FFCC00"/>',
+        NL: '<rect width="30" height="6.7" fill="#AE1C28"/><rect y="6.7" width="30" height="6.6" fill="#fff"/><rect y="13.3" width="30" height="6.7" fill="#21468B"/>',
+        BE: '<rect width="10" height="20" fill="#18181B"/><rect x="10" width="10" height="20" fill="#FAE042"/><rect x="20" width="10" height="20" fill="#ED2939"/>',
+        HR: '<rect width="30" height="6.7" fill="#FF0000"/><rect y="6.7" width="30" height="6.6" fill="#fff"/><rect y="13.3" width="30" height="6.7" fill="#171796"/><rect x="12" y="6" width="6" height="6" fill="#FF0000"/>',
+        UY: '<rect width="30" height="20" fill="#fff"/><rect y="4" width="30" height="2.4" fill="#0038A8"/><rect y="8.8" width="30" height="2.4" fill="#0038A8"/><rect y="13.6" width="30" height="2.4" fill="#0038A8"/><rect width="10" height="10" fill="#fff"/><circle cx="5" cy="5" r="2.6" fill="#FCD116"/>',
+        CO: '<rect width="30" height="10" fill="#FCD116"/><rect y="10" width="30" height="5" fill="#003893"/><rect y="15" width="30" height="5" fill="#CE1126"/>',
+        NO: '<rect width="30" height="20" fill="#BA0C2F"/><rect x="8" width="6" height="20" fill="#fff"/><rect y="7" width="30" height="6" fill="#fff"/><rect x="9.5" width="3" height="20" fill="#00205B"/><rect y="8.5" width="30" height="3" fill="#00205B"/>',
+        SE: '<rect width="30" height="20" fill="#006AA7"/><rect x="9" width="4" height="20" fill="#FECC00"/><rect y="8" width="30" height="4" fill="#FECC00"/>',
+        DK: '<rect width="30" height="20" fill="#C60C30"/><rect x="9" width="4" height="20" fill="#fff"/><rect y="8" width="30" height="4" fill="#fff"/>',
+        PL: '<rect width="30" height="10" fill="#fff"/><rect y="10" width="30" height="10" fill="#DC143C"/>',
+        RS: '<rect width="30" height="6.7" fill="#C6363C"/><rect y="6.7" width="30" height="6.6" fill="#0C4076"/><rect y="13.3" width="30" height="6.7" fill="#fff"/>',
+        BA: '<rect width="30" height="20" fill="#002395"/><polygon points="7,0 24,0 24,20" fill="#FECB00"/>',
+        NG: '<rect width="10" height="20" fill="#008751"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#008751"/>',
+        CI: '<rect width="10" height="20" fill="#F77F00"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#009E60"/>',
+        SN: '<rect width="10" height="20" fill="#00853F"/><rect x="10" width="10" height="20" fill="#FDEF42"/><rect x="20" width="10" height="20" fill="#E31B23"/><circle cx="15" cy="10" r="2.2" fill="#00853F"/>',
+        EG: '<rect width="30" height="6.7" fill="#CE1126"/><rect y="6.7" width="30" height="6.6" fill="#fff"/><rect y="13.3" width="30" height="6.7" fill="#18181B"/><circle cx="15" cy="10" r="1.8" fill="#C09300"/>',
+        MA: '<rect width="30" height="20" fill="#C1272D"/><circle cx="15" cy="10" r="3.6" fill="none" stroke="#006233" stroke-width="1.5"/>',
+        CM: '<rect width="10" height="20" fill="#007A5E"/><rect x="10" width="10" height="20" fill="#CE1126"/><rect x="20" width="10" height="20" fill="#FCD116"/><circle cx="15" cy="10" r="2" fill="#FCD116"/>',
+        GH: '<rect width="30" height="6.7" fill="#CE1126"/><rect y="6.7" width="30" height="6.6" fill="#FCD116"/><rect y="13.3" width="30" height="6.7" fill="#006B3F"/><circle cx="15" cy="10" r="2" fill="#18181B"/>',
+        JP: '<rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="5" fill="#BC002D"/>',
+        KR: '<rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="4.8" fill="#CD2E3A"/><path d="M10.2 10a4.8 4.8 0 0 0 9.6 0z" fill="#0047A0"/>',
+        CL: '<rect width="30" height="10" fill="#fff"/><rect y="10" width="30" height="10" fill="#D52B1E"/><rect width="10" height="10" fill="#0039A6"/>',
+        CH: '<rect width="30" height="20" fill="#D52B1E"/><rect x="13" y="4" width="4" height="12" fill="#fff"/><rect y="8" width="12" height="4" fill="#fff" x="9"/>',
+        AT: '<rect width="30" height="6.7" fill="#ED2939"/><rect y="6.7" width="30" height="6.6" fill="#fff"/><rect y="13.3" width="30" height="6.7" fill="#ED2939"/>',
+        CZ: '<rect width="30" height="10" fill="#fff"/><rect y="10" width="30" height="10" fill="#D7141A"/><polygon points="0,0 13,10 0,20" fill="#11457E"/>',
+        SK: '<rect width="30" height="6.7" fill="#fff"/><rect y="6.7" width="30" height="6.6" fill="#0B4EA2"/><rect y="13.3" width="30" height="6.7" fill="#EE1C25"/>',
+        WL: '<rect width="30" height="10" fill="#fff"/><rect y="10" width="30" height="10" fill="#00AB39"/><circle cx="15" cy="10" r="3.5" fill="#D30731"/>',
+        SC: '<rect width="30" height="20" fill="#0065BF"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="3.2"/>',
+        UA: '<rect width="30" height="10" fill="#005BBB"/><rect y="10" width="30" height="10" fill="#FFD500"/>',
+        DZ: '<rect width="15" height="20" fill="#006233"/><rect x="15" width="15" height="20" fill="#fff"/><circle cx="15" cy="10" r="3.8" fill="#D21034"/>',
+        GR: '<rect width="30" height="20" fill="#0D5EAF"/><rect y="4" width="30" height="2.4" fill="#fff"/><rect y="8.8" width="30" height="2.4" fill="#fff"/><rect y="13.6" width="30" height="2.4" fill="#fff"/><rect width="11" height="11" fill="#0D5EAF"/><rect x="4.5" width="2" height="11" fill="#fff"/><rect y="4.5" width="11" height="2" fill="#fff"/>',
+        AM: '<rect width="30" height="6.7" fill="#D90012"/><rect y="6.7" width="30" height="6.6" fill="#0033A0"/><rect y="13.3" width="30" height="6.7" fill="#F2A800"/>',
+        GA: '<rect width="30" height="6.7" fill="#009E60"/><rect y="6.7" width="30" height="6.6" fill="#FCD116"/><rect y="13.3" width="30" height="6.7" fill="#3A75C4"/>',
+        CA: '<rect width="7" height="20" fill="#FF0000"/><rect x="7" width="16" height="20" fill="#fff"/><rect x="23" width="7" height="20" fill="#FF0000"/><circle cx="15" cy="10" r="3" fill="#FF0000"/>',
+        US: '<rect width="30" height="20" fill="#B22234"/><rect y="3.5" width="30" height="2.5" fill="#fff"/><rect y="8.5" width="30" height="2.5" fill="#fff"/><rect y="13.5" width="30" height="2.5" fill="#fff"/><rect width="13" height="10" fill="#3C3B6E"/>',
+        MX: '<rect width="10" height="20" fill="#006847"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#CE1126"/>',
+        HU: '<rect width="30" height="6.7" fill="#CE2939"/><rect y="6.7" width="30" height="6.6" fill="#fff"/><rect y="13.3" width="30" height="6.7" fill="#477050"/>',
+        EC: '<rect width="30" height="10" fill="#FFDD00"/><rect y="10" width="30" height="5" fill="#034EA2"/><rect y="15" width="30" height="5" fill="#ED1C24"/>',
+        ML: '<rect width="10" height="20" fill="#14B53A"/><rect x="10" width="10" height="20" fill="#FCD116"/><rect x="20" width="10" height="20" fill="#CE1126"/>',
+        ME: '<rect width="30" height="20" fill="#C40308"/><rect x="2" y="2" width="26" height="16" fill="none" stroke="#D4AF37" stroke-width="1.5"/>'
+      };
+      var inner = maps[code] || '<rect width="30" height="20" fill="#0E4D5B"/><text x="15" y="13.5" text-anchor="middle" fill="#fff" font-size="8.5" font-family="Rubik,sans-serif" font-weight="700">' + code + '</text>';
+      return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 30 20" xmlns="http://www.w3.org/2000/svg" style="border-radius:4px; border:1px solid #DCE4E8; flex-shrink:0;">' + inner + '</svg>';
+    }
+
+    // ==================== 3. 250+ DOĞRULANMIŞ KÖPRÜ FUTBOLCU & SPESİFİK İPUÇLARI ====================
+    // Format: [isim, ülkeKodu, [kulüpKodları], isimVermeyenSpesifikİpucu]
+    var RAW_PLAYERS = [
+      // --- SÜPER LİG & AVRUPA KÖPRÜ EFSANELERİ ---
+      ["Zlatan Ibrahimović", "SE", ["AJA","JUV","INT","BAR","MIL","PSG","MUN"], "Akrobatik voleleri ve özgüvenli açıklamalarıyla tanınan dev golcü."],
+      ["Álvaro Morata", "ES", ["RMA","JUV","CHE","ATM","MIL"], "Birçok Avrupa devinde kupa kazanmış hareketli santrafor."],
+      ["Alexis Sánchez", "CL", ["BAR","ARS","MUN","INT"], "Yüksek enerjisi ve dar alan çalımlarıyla öne çıkan kanat forvet."],
+      ["Wesley Sneijder", "NL", ["AJA","RMA","INT","GS"], "Ceza sahası dışından çıkardığı sert şutlarla ünlü oyun kurucu."],
+      ["Arda Turan", "TR", ["GS","ATM","BAR","IBF"], "Top saklama becerisi yüksek, İspanya'da kupa kaldıran orta saha."],
+      ["Emre Belözoğlu", "TR", ["GS","INT","NEW","FB","IBF"], "Sol ayağıyla oyunu yönlendiren hırçın merkez orta saha."],
+      ["Burak Yılmaz", "TR", ["BJK","FB","TS","GS"], "Süper Lig'de dört büyüklerin tamamında forma giyen golcü."],
+      ["Hakan Çalhanoğlu", "TR", ["LEV","MIL","INT"], "Duran topları ve uzak mesafe frikikleriyle tanınan maestro."],
+      ["Mauro Icardi", "AR", ["INT","PSG","GS"], "Ceza sahası içi tek vuruş bitiriciliğiyle ünlü santrafor."],
+      ["Victor Osimhen", "NG", ["NAP","GS"], "Patlayıcı hızı ve yüksek sıçrayışıyla korkulan maskeli golcü."],
+      ["Edin Džeko", "BA", ["MCI","ROM","INT","FB"], "Sırtı dönük oyun ve hava toplarında usta tecrübeli santrafor."],
+      ["Dušan Tadić", "RS", ["AJA","FB"], "Oyun görüşü ve asist rekorlarıyla öne çıkan sol ayaklı lider."],
+      ["Pepe", "PT", ["POR","RMA","BJK"], "Sert müdahaleleri ve bitmeyen hırsıyla tanınan stoper."],
+      ["Ricardo Quaresma", "PT", ["BAR","INT","POR","CHE","BJK"], "Trivela ortaları ve şık çalımlarıyla tribünleri coşturan kanat."],
+      ["Anderson Talisca", "BR", ["BEN","BJK"], "Uzun boyuna rağmen etkili frikikleri ve sol ayağıyla bilinen 10 numara."],
+      ["Ángel Di María", "AR", ["BEN","RMA","MUN","PSG","JUV"], "Büyük finallerde attığı kritik gollerle hatırlanan solak yıldız."],
+      ["James Rodríguez", "CO", ["POR","RMA","BAY"], "Dünya Kupası gol krallığıyla parlayan sol ayaklı 10 numara."],
+      ["Radamel Falcao", "CO", ["POR","ATM","MUN","CHE","GS"], "Ceza sahasında çok etkili, hava toplarında uzman lakaplı golcü."],
+      ["Edinson Cavani", "UY", ["NAP","PSG","MUN","VAL"], "Durmaksızın pres yapan ve son vuruşları keskin Uruguaylı golcü."],
+      ["Arturo Vidal", "CL", ["LEV","JUV","BAY","BAR","INT"], "İki ceza sahası arası bitmeyen enerjisiyle savaşan orta saha."],
+      ["Paul Pogba", "FR", ["MUN","JUV"], "Uzun bacakları ve uzak paslarıyla fark yaratan dünya şampiyonu."],
+      ["Antoine Griezmann", "FR", ["ATM","BAR"], "Hem golcü hem oyun kurucu rolünü üstlenen çalışkan solak yıldız."],
+      ["João Cancelo", "PT", ["BEN","VAL","INT","JUV","MCI","BAY","BAR"], "İçe kat eden oyun kurucu bek rolünün modern temsilcisi."],
+      ["Pierre-Emerick Aubameyang", "GA", ["MIL","DOR","ARS","BAR","CHE"], "Sürati ve takla sevinçleriyle bilinen tehlikeli santrafor."],
+      ["Memphis Depay", "NL", ["MUN","LYO","BAR","ATM"], "Güçlü fiziği ve duran top vuruşlarıyla öne çıkan hücumcu."],
+      ["Henrikh Mkhitaryan", "AM", ["DOR","MUN","ARS","ROM","INT"], "İki ayağını da etkili kullanan zeki hücum orta sahası."],
+      ["Romelu Lukaku", "BE", ["CHE","MUN","INT","ROM","NAP"], "Patlayıcı gücü ve sol ayağıyla savunmaları yıpratan santrafor."],
+      ["Raheem Sterling", "EN", ["LIV","MCI","CHE","ARS"], "Kısa adımlı driplingleri ve arka direk koşularıyla bilinen kanat."],
+      ["Kai Havertz", "DE", ["LEV","CHE","ARS"], "Sakin bitiriciliği ve joker hücum rolüyle öne çıkan solak oyuncu."],
+      ["Mohamed Salah", "EG", ["CHE","ROM","LIV"], "Sağ kanattan içe kat edip uzak köşeye bıraktığı şutlarla ünlü."],
+      ["Kevin De Bruyne", "BE", ["CHE","MCI"], "Milimetrik orta ve ara paslarıyla Avrupa'nın en üretken ismi."],
+      ["Eden Hazard", "BE", ["CHE","RMA"], "Alçak ağırlık merkezi ve çalımlarıyla savunmaları dağıtan yıldız."],
+      ["Luka Modrić", "HR", ["TOT","RMA"], "Dış ayak pasları ve sonsuz oyun aklıyla Altın Top kazanmış efsane."],
+      ["Toni Kroos", "DE", ["BAY","RMA"], "Neredeyse hatasız pas yüzdesi ve oyun temposu kontrolüyle ünlü."],
+      ["Robert Lewandowski", "PL", ["DOR","BAY","BAR"], "Her türlü vuruş tekniğine sahip, gol rekorları kıran santrafor."],
+      ["Cristiano Ronaldo", "PT", ["MUN","RMA","JUV"], "Hava hakimiyeti, atletizmi ve gol rekorlarıyla tarihe geçen ikon."],
+      ["Lionel Messi", "AR", ["BAR","PSG"], "Dar alan top sürme, frikik ve oyun zekasıyla zirveye çıkan efsane."],
+      ["Neymar", "BR", ["BAR","PSG"], "Gösterişli çalımları ve yaratıcılığıyla tanınan Brezilyalı yıldız."],
+      ["Karim Benzema", "FR", ["LYO","RMA"], "Bağlantı oyunu ve kritik Şampiyonlar Ligi golleriyle Altın Top sahibi."],
+      ["Gareth Bale", "WL", ["TOT","RMA"], "İnanılmaz sprint hızı ve final röveşatasıyla unutulmayan solak."],
+      ["Sergio Ramos", "ES", ["SEV","RMA","PSG"], "90. dakika kafa golleri ve liderliğiyle efsaneleşen stoper."],
+      ["Samuel Eto'o", "CM", ["RMA","BAR","INT","CHE"], "Üç farklı takımla üst üste Şampiyonlar Ligi zaferi yaşayan golcü."],
+      ["Didier Drogba", "CI", ["CHE","GS"], "Büyük maçların ve kafa vuruşlarının korkusuz golcüsü."],
+      ["Rivaldo", "BR", ["BAR","MIL"], "Sol ayağıyla attığı röveşata ve uzak şutlarla Altın Top kazanan usta."],
+      ["Roberto Carlos", "BR", ["INT","RMA","FB"], "Mermi gibi frikikleri ve bitmeyen bindirmeleriyle ünlü sol bek."],
+      ["Ronaldinho", "BR", ["PSG","BAR","MIL"], "Gülümseyerek yaptığı çalımlarla futbolu sanata çeviren büyücü."],
+      ["Kaká", "BR", ["MIL","RMA"], "Zarif ve durdurulamaz orta saha deparlarıyla Altın Top kazanan yıldız."],
+      ["Andrea Pirlo", "IT", ["INT","MIL","JUV"], "Derin oyun kurucu rolünün tanımını yazan sakin İtalyan maestro."],
+      ["Gianluigi Buffon", "IT", ["JUV","PSG"], "Çeyrek asırlık kariyeriyle kalede devleşen İtalyan efsane."],
+
+      // --- SÜPER LİG (BJK, GS, FB, TS, IBF, ADS, BUR, ESK) KÖPRÜLERİ ---
+      ["Mario Balotelli", "IT", ["INT","MCI","MIL","LIV","ADS"], "Güçlü şutları ve öngörülemez tavırlarıyla tanınan İtalyan forvet."],
+      ["Nani", "PT", ["MUN","FB","VAL","LAZ"], "Hızlı kanat driplingleri ve takla sevinçleriyle bilinen Portekizli."],
+      ["Rafael", "BR", ["MUN","LYO","IBF"], "Enerjik bindirmeleriyle bilinen Brezilyalı sağ bek."],
+      ["Robinho", "BR", ["RMA","MCI","MIL","IBF"], "Bilek hareketleri ve pedallarıyla parlayan Brezilyalı hücumcu."],
+      ["Mesut Özil", "DE", ["RMA","ARS","FB","IBF"], "Oyun görüşü ve yumuşak ilk dokunuşuyla ünlü 10 numara."],
+      ["Demba Ba", "SN", ["NEW","CHE","BJK","IBF"], "Ceza sahasındaki soğukkanlı bitiriciliğiyle sevilen forvet."],
+      ["Gaël Clichy", "FR", ["ARS","MCI","IBF"], "Sürati ve istikrarıyla Premier Lig şampiyonlukları yaşayan sol bek."],
+      ["Martin Škrtel", "SK", ["LIV","FB","IBF"], "Sert savunması ve hava toplarıyla tanınan Slovak stoper."],
+      ["Krzysztof Piątek", "PL", ["MIL","IBF"], "Gol sevinciyle öne çıkan ceza sahası içi fırsatçı golcü."],
+      ["Edin Višća", "BA", ["IBF","TS"], "Süper Lig'de asist ve gol istikrarıyla rekorlar kıran kanat."],
+      ["Cengiz Ünder", "TR", ["IBF","ROM","FB"], "Sağ kanattan sol ayağıyla uzak köşeye vurduğu şutlarla tanınır."],
+      ["Arda Güler", "TR", ["FB","RMA"], "Dar alan tekniği ve sol ayağıyla erken yaşta Avrupa devine giden yetenek."],
+      ["Ferdi Kadıoğlu", "TR", ["FB"], "Bek pozisyonundan oyun kuran çok yönlü ve yüksek enerjili futbolcu."],
+      ["Mert Günok", "TR", ["FB","IBF","BJK"], "Kritik kurtarışları ve refleksleriyle tanınan tecrübeli kaleci."],
+      ["Caner Erkin", "TR", ["GS","INT","FB","BJK","IBF"], "Sol ayağıyla yaptığı kavisli ortalarla bilinen hırslı bek."],
+      ["Tuncay Şanlı", "TR", ["FB","BUR"], "Mücadeleci ruhu ve kritik golleriyle sevilen hücumcu."],
+      ["Sergen Yalçın", "TR", ["BJK","GS","FB","TS"], "Türk futbolunun en yetenekli sol ayaklarından biri olarak anılır."],
+      ["Volkan Demirel", "TR", ["FB"], "Uzun yıllar kale koruyan ve penaltı kurtarışlarıyla hatırlanan lider."],
+      ["Hakan Şükür", "TR", ["GS","INT","PAR","BUR"], "Hava toplarındaki üstünlüğüyle rekorlar kıran milli golcü."],
+      ["Necati Ateş", "TR", ["GS","ESK"], "Süper Lig'de birçok kritik gole imza atan çalışkan forvet."],
+      ["Batuhan Karadeniz", "TR", ["BJK","ESK","TS","BUR"], "Genç yaşta fizik gücüyle parlayan Türk santrafor."],
+      ["Erkan Zengin", "SE", ["BJK","ESK","TS"], "Çalımları ve serbest vuruşlarıyla Anadolu'da iz bırakan kanat."],
+      ["Diomansy Kamara", "SN", ["ESK"], "Süratiyle Süper Lig savunmalarını zorlayan Senegalli forvet."],
+      ["Rodrigo Tello", "CL", ["BJK","ESK"], "Etkili sol ayağı ve frikikleriyle hatırlanan Şilili orta saha."],
+      ["Alfred N'Diaye", "SN", ["BUR","ESK","VIL"], "Orta alanda fizik gücüyle öne çıkan defansif orta saha."],
+      ["Dzon Delarge", "CG", ["BUR","ADS"], "Hızlı kanat koşularıyla dikkat çeken oyuncu."],
+      ["Yusuf Sari", "TR", ["ADS"], "Kısa boyu, sürati ve içe kat eden sol ayağıyla tanınan kanat."],
+      ["Badou Ndiaye", "SN", ["GS","TS","ADS"], "Dinamik koşuları ve pres gücüyle öne çıkan orta saha."],
+      ["Henry Onyekuru", "NG", ["GS","ADS"], "Arkaya sarkan süratiyle derbilerde gol bulan kanat forvet."],
+      ["Younès Belhanda", "MA", ["GS","ADS"], "Sert karakteri ve ara paslarıyla tanınan 10 numara."],
+      ["Mertens", "BE", ["NAP","GS"], "Kısa boyuna rağmen ceza sahası dışı şutları ve gol rekorlarıyla ünlü."],
+      ["Michy Batshuayi", "BE", ["CHE","DOR","VAL","BJK","FB","GS"], "İstanbul'un üç büyüklerinde de forma giyen golcü."],
+      ["Lucas Torreira", "UY", ["ARS","ATM","GS"], "Alçak ağırlık merkezi ve bitmeyen presiyle orta sahanın dinamosu."],
+      ["Fernando Muslera", "UY", ["LAZ","GS"], "Süper Lig'de uzun yıllar kupa kaldıran efsane kaleci."],
+      ["Davinson Sánchez", "CO", ["AJA","TOT","GS"], "Hızlı müdahaleleri ve atletik yapısıyla öne çıkan stoper."],
+      ["Hakim Ziyech", "MA", ["AJA","CHE","GS"], "Sol ayağıyla kavisli ortalar ve uzak şutlar çıkaran sihirbaz."],
+      ["Franck Ribéry", "FR", ["GS","BAY"], "Çalımları ve temposuyla kanatta fırtına estiren Fransız yıldız."],
+      ["Lukas Podolski", "DE", ["BAY","ARS","INT","GS"], "Çok sert sol ayak şutlarıyla ünlü dünya şampiyonu."],
+      ["Robin van Persie", "NL", ["ARS","MUN","FB"], "Sol ayağıyla attığı zarif volelerle hatırlanan Hollandalı golcü."],
+      ["Dirk Kuyt", "NL", ["LIV","FB"], "Bitmeyen enerjisi ve kritik maç golleriyle taraftarın sevgilisi."],
+      ["Nicolas Anelka", "FR", ["PSG","ARS","RMA","LIV","MCI","CHE","FB","JUV"], "Avrupa'nın en çok dev kulüp gezen soğukkanlı forvetlerinden."],
+      ["Roberto Soldado", "ES", ["RMA","VAL","TOT","VIL","FB"], "Ceza sahası içi vuruşlarıyla bilinen İspanyol santrafor."],
+      ["Diego Lugano", "UY", ["PSG","FB"], "Sert savunması ve kafa golleriyle efsaneleşen Uruguaylı kaptan."],
+      ["Kim Min-jae", "KR", ["FB","NAP","BAY"], "Hızı, gücü ve öne çıkışlarıyla öne çıkan Güney Koreli stoper."],
+      ["Fred", "BR", ["MUN","FB"], "Orta sahada temposu ve top kapmalarıyla fark yaratan Brezilyalı."],
+      ["Sofyan Amrabat", "MA", ["MUN","FB"], "Hırçın pres gücü ve Dünya Kupası performansıyla bilinen ön libero."],
+      ["Youssef En-Nesyri", "MA", ["SEV","FB"], "Yüksek sıçrama ve kafa golü becerisiyle öne çıkan forvet."],
+      ["Duško Tošić", "RS", ["BJK"], "Hırsı ve sol stoperdeki müdahaleleriyle sevilen Sırp savunmacı."],
+      ["Mario Gomez", "DE", ["BAY","BJK"], "Ceza sahasında bitiriciliğiyle şampiyonluk getiren Alman golcü."],
+      ["Ryan Babel", "NL", ["AJA","LIV","BJK","GS"], "İç kesme şutları ve çok yönlü hücum rolüyle bilinen Hollandalı."],
+      ["Wout Weghorst", "NL", ["BJK","MUN"], "Hava toplarında baskın, presçi uzun boylu santrafor."],
+      ["Ciro Immobile", "IT", ["DOR","SEV","LAZ","BJK"], "İtalya'da gol krallığı rekorlarına ortak olan hareketli forvet."],
+      ["Gedson Fernandes", "PT", ["BEN","TOT","GS","BJK"], "Orta sahada koşu mesafesi ve top çalmalarıyla öne çıkar."],
+      ["Rafa Silva", "PT", ["BEN","BJK"], "Hızlı driplingleri ve ani hızlanmalarıyla tehlikeli hücumcu."],
+      ["Miralem Pjanić", "BA", ["LYO","ROM","JUV","BAR","BJK"], "Duran top ustalığı ve zarif paslarıyla tanınan oyun kurucu."],
+      ["Alex Oxlade-Chamberlain", "EN", ["ARS","LIV","BJK"], "Güçlü şutları ve orta saha koşularıyla bilinen İngiliz oyuncu."],
+      ["John Obi Mikel", "NG", ["CHE","TS"], "Fizik gücü ve pozisyon bilgisiyle orta alanı kilitleyen ön libero."],
+      ["Marek Hamšík", "SK", ["NAP","TS"], "İkonik saç stili ve oyun zekasıyla kulüp efsanesi olan lider."],
+      ["Florent Malouda", "FR", ["LYO","CHE","TS"], "Sol kanattaki sürati ve şutlarıyla tanınan Fransız yıldız."],
+      ["José Bosingwa", "PT", ["POR","CHE","TS"], "Şampiyonlar Ligi şampiyonlukları yaşayan hızlı sağ bek."],
+      ["Gervinho", "CI", ["ARS","ROM","TS"], "Çabuk adımları ve geniş alan deparlarıyla bilinen kanat."],
+      ["Nicolas Pépé", "CI", ["ARS","TS","VIL"], "Sol ayağıyla içe kat edip şut arayan patlayıcı kanat."],
+      ["Stefan Savić", "ME", ["MCI","ATM","TS"], "Sert markajı ve hava hakimiyetiyle tanınan stoper."],
+      ["Thomas Meunier", "BE", ["PSG","DOR","TS"], "Uzun boyu ve hücum bindirmeleriyle öne çıkan sağ bek."],
+      ["Daniel Sturridge", "EN", ["MCI","CHE","LIV","TS"], "Sol ayağı ve gol dansıyla hatırlanan yetenekli santrafor."],
+      ["Paul Onuachu", "NG", ["TS"], "2 metreyi aşan boyuyla hava toplarında durdurulması imkânsız forvet."],
+      ["Burak Kapacak", "TR", ["BUR","FB"], "Hızlı kanat çıkışlarıyla dikkat çeken genç Türk oyuncu."],
+      ["Enes Ünal", "TR", ["BUR","MCI","VIL"], "Frikikleri ve hava toplarıyla İspanya'da kendini kanıtlayan golcü."],
+      ["Volkan Şen", "TR", ["BUR","TS","FB"], "Dar alanda çalımlarıyla savunmaları zorlayan hareketli kanat."],
+      ["Ozan Tufan", "TR", ["BUR","FB","TS"], "Ceza sahası dışı şutları ve dikine koşularıyla bilinen orta saha."],
+      ["Serdar Aziz", "TR", ["BUR","GS","FB"], "Mücadeleci yapısı ve hava topu hamleleriyle tanınan stoper."],
+      ["Pablo Batalla", "AR", ["BUR"], "Kısa boyu ve müthiş oyun zekasıyla Bursa'da efsaneleşen 10 numara."],
+      ["Fernando Belluschi", "AR", ["POR","BUR"], "Şık pasları ve teknik kapasitesiyle bilinen orta saha."],
+      ["Scott Carson", "EN", ["LIV","BUR","MCI"], "Uzun kariyerinde Devler Ligi kupası gören tecrübeli kaleci."],
+      ["Yusuf Erdoğan", "TR", ["TS","BUR","ADS"], "Süratiyle sol çizgide etkili olan Türk kanat oyuncusu."],
+      ["Gökhan İnler", "CH", ["NAP","BJK","IBF","ADS"], "Uzaktan çıkardığı sert şutlarla tanınan orta saha."],
+      ["Mahmut Tekdemir", "TR", ["IBF"], "Bir kulüpte uzun yıllar kaptanlık yapan istikrarlı ön libero."],
+      ["Alexandru Epureanu", "MD", ["IBF"], "Savunma liderliğiyle şampiyonlukta pay sahibi olan stoper."],
+      ["Leonardo Bonucci", "IT", ["INT","JUV","MIL","FB"], "Oyun kuran stoper rolünün ve uzun pasların ustası."],
+      ["Felipe Melo", "BR", ["JUV","GS","INT"], "Hırçın mücadele gücü ve tribünlerle bağıyla unutulmayan ön libero."],
+      ["Alex Telles", "BR", ["GS","INT","POR","MUN","SEV"], "Etkili sol ayak ortalarıyla tanınan hücumcu sol bek."],
+      ["Bafétimbi Gomis", "FR", ["LYO","GS"], "Aslan pençesi gol sevinciyle bilinen güçlü santrafor."],
+      ["Kerem Aktürkoğlu", "TR", ["GS","BEN"], "Ani koşuları ve ceza sahası içi bitiriciliğiyle yükselen kanat."],
+      ["Sacha Boey", "FR", ["GS","BAY"], "Atletizmi ve ikili mücadele gücüyle öne çıkan sağ bek."],
+      ["Nicolò Zaniolo", "IT", ["INT","ROM","GS","AVL"], "Güçlü sol ayağı ve patlayıcı dribblingleriyle bilinen hücumcu."],
+      ["Tanguy Ndombele", "FR", ["LYO","TOT","NAP","GS"], "Top tekniği yüksek, güçlü çalımları olan merkez orta saha."],
+      ["Sergio Oliveira", "PT", ["POR","ROM","GS"], "Duran toplar ve uzak şutlarıyla tanınan orta saha."],
+      ["Bruma", "PT", ["GS","FB"], "Yüksek sprint hızıyla savunma arkasına sarkan kanat."],
+      ["Juan Mata", "ES", ["VAL","CHE","MUN","GS"], "Yumuşak dokunuşları ve oyun zekasıyla sevilen İspanyol maestro."],
+      ["Kolo Touré", "CI", ["ARS","MCI","LIV"], "Yenilmezler kadrosunun atletik ve güçlü stoperi."],
+      ["Yaya Touré", "CI", ["BAR","MCI"], "Orta sahadan topu alıp durdurulamaz koşular yapan dev oyuncu."],
+      ["Radamel Falcao", "CO", ["POR","ATM","MUN","CHE","GS"], "Ceza sahasının en keskin bitiricilerinden Kolombiyalı golcü."],
+      ["Gheorghe Hagi", "RO", ["RMA","BAR","GS"], "Sol ayağıyla tarihe geçen, frikikleriyle efsaneleşen 10 numara."],
+      ["Gheorghe Popescu", "RO", ["BAR","TOT","GS"], "Sakin oyun kuruşuyla UEFA Kupası'nda iz bırakan stoper."],
+      ["Cláudio Taffarel", "BR", ["GS"], "Kritik penaltı kurtarışlarıyla Dünya Kupası kazanan kaleci."],
+      ["Mario Jardel", "BR", ["POR","GS"], "Ceza sahasında tek vuruş golleriyle Süper Kupa getiren efsane."],
+      ["Hakan Ünsal", "TR", ["GS"], "Sol kanattaki hırslı bindirmeleriyle hatırlanan milli bek."],
+      ["Bülent Korkmaz", "TR", ["GS"], "Tek omuzla sahada kalacak kadar savaşçı efsane kaptan."],
+      ["Okan Buruk", "TR", ["GS","INT","BJK"], "Dinamizmi ve mücadele gücüyle tanınan orta saha."],
+      ["Selçuk İnan", "TR", ["TS","GS"], "Frikik golleri ve pas istikrarıyla ünlü merkez orta saha."],
+      ["Rüştü Reçber", "TR", ["FB","BAR","BJK"], "Dünya Kupası'nda devleşen, refleksleriyle efsane kaleci."],
+      ["Atiba Hutchinson", "CA", ["BJK"], "İnanılmaz pas yüzdesi ve istikrarıyla kulüp ikonu olan orta saha."],
+      ["Vincent Aboubakar", "CM", ["POR","BJK"], "Güçlü şutları ve soğukkanlı çalımlarıyla sevilen golcü."],
+      ["Guti", "ES", ["RMA","BJK"], "Topuk pasları ve sürpriz ara paslarıyla sihir yapan 10 numara."],
+      ["Simão Sabrosa", "PT", ["BAR","BEN","ATM","BJK"], "Sert frikikleri ve kanat bindirmeleriyle bilinen Portekizli."],
+      ["Cenk Tosun", "TR", ["BJK"], "Ceza sahası içi bitiriciliği ve kafa golleriyle öne çıkan forvet."],
+      ["İlhan Mansız", "TR", ["BJK"], "Dünya Kupası'ndaki altın golüyle unutulmayan karizmatik forvet."],
+      ["Semih Kılıçsoy", "TR", ["BJK"], "Güçlü fiziği ve genç yaşta patlayıcı şutlarıyla parlayan forvet."],
+      ["Alex de Souza", "BR", ["FB"], "Heykeli dikilen, duran top ve asist rekorları kıran efsane kaptan."],
+      ["Pierre van Hooijdonk", "NL", ["BEN","FB"], "Frikiklerde adeta penaltı etkisi yaratan uzun boylu golcü."],
+      ["Jay-Jay Okocha", "NG", ["FB","PSG"], "Bilek hareketleri ve nefes kesen çalımlarıyla futbol büyücüsü."],
+      ["Moussa Sow", "SN", ["FB"], "Attığı röveşata golleriyle hafızalara kazınan Senegalli forvet."],
+      ["Raul Meireles", "PT", ["POR","LIV","CHE","FB"], "Uzak mesafe şutları ve hırslı tarzıyla tanınan orta saha."],
+      ["Bruno Alves", "PT", ["POR","FB"], "Sert müdahaleleri ve frikik golleriyle bilinen stoper."],
+      ["Luiz Gustavo", "BR", ["BAY","FB"], "Disiplinli pozisyon oyunu ve top kesmeleriyle ünlü ön libero."],
+      ["Enner Valencia", "EC", ["FB"], "Sürati ve yüksek mücadele gücüyle gol krallığı yaşayan forvet."],
+      ["Sebastian Szymański", "PL", ["FB"], "Ön alan baskısı ve sol ayak şutlarıyla etkili orta saha."],
+      ["Dominik Livaković", "HR", ["FB"], "Penaltı atışlarındaki üstün refleksleriyle parlayan kaleci."],
+      ["Anastasios Bakasetas", "GR", ["TS"], "Sol ayağıyla ceza sahası dışından çıkardığı füzelerle tanınır."],
+      ["Anthony Nwakaeme", "NG", ["TS"], "Topu ayağına yapıştırıp rakiplerini çaresiz bırakan sakin kanat."],
+      ["Alexander Sørloth", "NO", ["TS","ATM"], "Güçlü fiziği ve son vuruşlarıyla gol krallığı yaşayan dev santrafor."],
+      ["Uğurcan Çakır", "TR", ["TS"], "Bire bir pozisyonlardaki kritik kurtarışlarıyla tanınan kaptan."],
+      ["Óscar Cardozo", "PY", ["BEN","TS"], "Keskin sol ayağı ve uzak frikikleriyle tanınan Paraguaylı golcü."],
+
+      // --- AVRUPA DEVLERİ & KÖPRÜ KULÜPLER ---
+      ["Erling Haaland", "NO", ["DOR","MCI"], "Robotik bitiriciliği ve durdurulamaz sprintleriyle gol makinesi."],
+      ["Jude Bellingham", "EN", ["DOR","RMA"], "Genç yaşta orta saha liderliği ve son dakika golleriyle parladı."],
+      ["Kylian Mbappé", "FR", ["PSG","RMA"], "Işık hızındaki deparları ve net bitiriciliğiyle dünya yıldızı."],
+      ["Vinícius Júnior", "BR", ["RMA"], "Bire birde savunmaları perişan eden patlayıcı Brezilyalı kanat."],
+      ["Rodrygo", "BR", ["RMA"], "Şampiyonlar Ligi'nin en kritik anlarında sahneye çıkan soğukkanlı isim."],
+      ["Thibaut Courtois", "BE", ["CHE","ATM","RMA"], "Dev kanat açıklığı ve final kurtarışlarıyla duvar gibi kaleci."],
+      ["David Alaba", "AT", ["BAY","RMA"], "Bek, stoper ve orta sahada aynı kalitede oynayan joker solak."],
+      ["Antonio Rüdiger", "DE", ["ROM","CHE","RMA"], "Sert markajı ve hızıyla forvetleri yıldırmaya çalışan stoper."],
+      ["Casemiro", "BR", ["POR","RMA","MUN"], "Üçlü Şampiyonlar Ligi hanedanının kilit ön liberosu."],
+      ["Xabi Alonso", "ES", ["LIV","RMA","BAY"], "Adrese teslim uzun paslarıyla oyunun yönünü tek vuruşta değiştiren usta."],
+      ["Marcelo", "BR", ["RMA"], "Bir kanat oyuncusu kadar teknik ve neşeli efsane sol bek."],
+      ["Iker Casillas", "ES", ["RMA","POR"], "İnanılmaz refleksleri ve kaptanlığıyla efsaneleşen kaleci."],
+      ["Raúl", "ES", ["RMA"], "Zarafeti ve aşırtma golleriyle kulüp tarihine geçen kaptan."],
+      ["David Beckham", "EN", ["MUN","RMA","MIL","PSG"], "Altın sağ ayağı ve kusursuz ortalarıyla pop kültür ikonu."],
+      ["Luís Figo", "PT", ["BAR","RMA","INT"], "Çizgideki keskin çalımlarıyla Altın Top kazanan kanat."],
+      ["Zinedine Zidane", "FR", ["JUV","RMA"], "Rulet çalımı ve efsane final volesiyle futbolun zarafet simgesi."],
+      ["Ronaldo Nazário", "BR", ["BAR","INT","RMA","MIL"], "Hızı ve çalımlarıyla fenomen lakabını sonuna kadar hak eden golcü."],
+      ["Arjen Robben", "NL", ["CHE","RMA","BAY"], "Sağdan içe çekip solla uzak köşeye bıraktığı şut herkesçe bilinir."],
+      ["Ruud van Nistelrooy", "NL", ["MUN","RMA"], "Altıpas içindeki olağanüstü gol içgüdüsüyle tanınan santrafor."],
+      ["Clarence Seedorf", "NL", ["AJA","RMA","INT","MIL"], "Üç farklı kulüple Şampiyonlar Ligi kazanan tek futbolcu."],
+      ["Fabio Cannavaro", "IT", ["INT","JUV","RMA"], "Dünya Kupası zaferi sonrası Altın Top kazanan efsane stoper."],
+      ["Xavi", "ES", ["BAR"], "Tiki-taka futbolunun beyni, sonsuz pas açısı gören maestro."],
+      ["Andrés Iniesta", "ES", ["BAR"], "Baskı altında top kaybetmeyen ve Dünya Kupası finali golü atan dahi."],
+      ["Carles Puyol", "ES", ["BAR"], "Cesareti ve saha içi disipliniyle efsaneleşen kaptan."],
+      ["Sergio Busquets", "ES", ["BAR"], "Oyun zekası ve tek dokunuşlarıyla ön liberonun en sade hali."],
+      ["Gerard Piqué", "ES", ["MUN","BAR"], "Geriden oyun kurabilen ve hava toplarında etkili stoper."],
+      ["Dani Alves", "BR", ["SEV","BAR","JUV","PSG"], "Tarihin en çok kupa kazanan oyuncularından hücumcu sağ bek."],
+      ["Luis Suárez", "UY", ["AJA","LIV","BAR","ATM"], "Savaşçı ruhu ve inanılmaz bitiriciliğiyle Altın Ayakkabı sahibi."],
+      ["Thierry Henry", "FR", ["JUV","ARS","BAR"], "Sol kanattan içe kat edip sağ içiyle uzak direği bulan efsane."],
+      ["Frenkie de Jong", "NL", ["AJA","BAR"], "Driplingle baskı kıran modern Hollandalı merkez orta saha."],
+      ["Marc-André ter Stegen", "DE", ["BAR"], "Ayak tekniği ve çizgi refleksleriyle öne çıkan kaleci."],
+      ["İlkay Gündoğan", "DE", ["DOR","MCI","BAR"], "Ceza sahasına geç koşularıyla kritik goller atan zeki orta saha."],
+      ["Johan Cruyff", "NL", ["AJA","BAR"], "Modern futbolun ve total futbolun fikir babası efsane."],
+      ["Marco van Basten", "NL", ["AJA","MIL"], "İmkânsız açılardan attığı volelerle üç Altın Top kazanan usta."],
+      ["Dennis Bergkamp", "NL", ["AJA","INT","ARS"], "Kusursuz top kontrolü ve zarif aşırtmalarıyla tanınan dahi."],
+      ["Ruud Gullit", "NL", ["MIL","CHE"], "Fizik gücü ve çok yönlülüğüyle Altın Top kazanan ikon."],
+      ["Frank Rijkaard", "NL", ["AJA","MIL"], "Hem savunmada hem orta sahada üstün Hollandalı efsane."],
+      ["Patrick Vieira", "FR", ["MIL","ARS","JUV","INT","MCI"], "Uzun bacakları ve liderliğiyle orta sahanın mutlak hakimi."],
+      ["Ousmane Dembélé", "FR", ["DOR","BAR","PSG"], "İki ayağını da eşit kullanan patlayıcı çalım ustası kanat."],
+      ["Achraf Hakimi", "MA", ["RMA","DOR","INT","PSG"], "Dünyanın en hızlı sağ beklerinden biri olarak tanınır."],
+      ["Thiago Silva", "BR", ["MIL","PSG","CHE"], "Pozisyon bilgisi ve zarafetiyle yıllara meydan okuyan stoper."],
+      ["Marquinhos", "BR", ["ROM","PSG"], "Paris ekibinin uzun yıllar kaptanlığını yapan güvenilir stoper."],
+      ["Marco Verratti", "IT", ["PSG"], "Kısa boyuna rağmen baskı altında muazzam dönen orta saha."],
+      ["Edinson Cavani", "UY", ["NAP","PSG","MUN","VAL"], "Mücadele gücü ve koşu kalitesiyle kulüp gol rekortmeni."],
+      ["Gianluigi Donnarumma", "IT", ["MIL","PSG"], "Genç yaşta Avrupa Şampiyonası MVP'si olan dev kaleci."],
+      ["Keylor Navas", "CR", ["RMA","PSG"], "Kritik anlardaki çevik kurtarışlarıyla devleşen Kosta Rikalı."],
+      ["Koke", "ES", ["ATM"], "Tek kulüpte tüm hayatını geçiren disiplinli orta saha kaptanı."],
+      ["Diego Forlán", "UY", ["MUN","VIL","ATM","INT"], "İki ayağıyla da füze şutlar atan Dünya Kupası Altın Top sahibi."],
+      ["Diego Costa", "ES", ["ATM","CHE"], "Savunmacılarla sürekli boğuşan hırslı ve güçlü golcü."],
+      ["Fernando Torres", "ES", ["ATM","LIV","CHE","MIL"], "Hızlı deparları ve sarışın stiliyle 'El Niño' lakaplı forvet."],
+      ["David Villa", "ES", ["VAL","BAR","ATM"], "İspanya milli takımının tüm zamanlardaki en skorer ismi."],
+      ["Rodri", "ES", ["VIL","ATM","MCI"], "Altın Top kazanan, kayıp yaşamayan modern oyun kurucu ön libero."],
+      ["Sergio Agüero", "AR", ["ATM","MCI","BAR"], "93:20 golüyle Premier Lig tarihine kazınan keskin bitirici."],
+      ["Julián Álvarez", "AR", ["MCI","ATM"], "Bitmeyen presi ve büyük kupa koleksiyonuyla öne çıkan forvet."],
+      ["Carlos Tevez", "AR", ["MUN","MCI","JUV"], "Savaşçı karakteri ve güçlü fiziğiyle iki ezeli rakipte oynadı."],
+      ["Bruno Fernandes", "PT", ["MUN"], "Riskli ara pasları ve duran top ustalığıyla takımının beyni."],
+      ["Wayne Rooney", "EN", ["MUN"], "Patlayıcı gücü ve hırsıyla kulübün tüm zamanlardaki gol rekortmeni."],
+      ["Paul Scholes", "EN", ["MUN"], "Adrese teslim uzun pasları ve yay üstü şutlarıyla efsane."],
+      ["Rio Ferdinand", "EN", ["MUN"], "Topla zarif çıkışı ve hızıyla modern stoperin öncüsü."],
+      ["Edwin van der Sar", "NL", ["AJA","JUV","MUN"], "Soğukkanlılığı ve kritik penaltı kurtarışlarıyla dev kaleci."],
+      ["Nemanja Vidić", "RS", ["MUN","INT"], "Korkusuz müdahaleleri ve hava hakimiyetiyle kaya gibi stoper."],
+      ["Eric Cantona", "FR", ["MUN"], "Kalkık yakalı forması ve karizmasıyla kral lakaplı efsane."],
+      ["Ryan Giggs", "WL", ["MUN"], "Sol çizgide yirmi yılı aşkın süre parlayan kupa rekortmeni."],
+      ["Peter Schmeichel", "DK", ["MUN","MCI","AVL"], "Yıldız kurtarışları ve otoriter sesiyle efsane Danimarkalı."],
+      ["Christian Eriksen", "DK", ["AJA","TOT","INT","MUN"], "Oyun görüşü ve serbest vuruşlarıyla tanınan zarif 10 numara."],
+      ["Casemiro", "BR", ["POR","RMA","MUN"], "Orta alanda savunma dengesini kuran tecrübeli Brezilyalı."],
+      ["Bernardo Silva", "PT", ["BEN","MCI"], "Bitmeyen enerjisi ve sol ayak tekniğiyle her maç fark yaratır."],
+      ["Rúben Dias", "PT", ["BEN","MCI"], "Savunma hattını yöneten sert ve lider Portekizli stoper."],
+      ["Ederson", "BR", ["BEN","MCI"], "Oyun kurucu kaleci rolünü zirveye taşıyan sol ayaklı eldiven."],
+      ["David Silva", "ES", ["VAL","MCI"], "Dar alanda sihir yapan, 'El Mago' lakaplı İspanyol maestro."],
+      ["Phil Foden", "EN", ["MCI"], "Hızlı dönüşleri ve temiz vuruşlarıyla altyapıdan yetişen yıldız."],
+      ["Jack Grealish", "EN", ["AVL","MCI"], "Çoraplarını kısa giymesi ve faul almasıyla tanınan kanat."],
+      ["Virgil van Dijk", "NL", ["LIV"], "Çalım yememe serisi ve sakin liderliğiyle dünyanın en iyi stoperlerinden."],
+      ["Alisson Becker", "BR", ["ROM","LIV"], "Bire birdeki başarısı ve kafa golüyle hatırlanan kaleci."],
+      ["Sadio Mané", "SN", ["LIV","BAY"], "Müthiş presi, hızı ve kritik golleriyle tanınan Senegalli yıldız."],
+      ["Roberto Firmino", "BR", ["LIV"], "Baskı başlatan ve bakmadan gol atan sahte dokuz."],
+      ["Philippe Coutinho", "BR", ["INT","LIV","BAR","BAY","AVL"], "Soldan içe çekip uzak köşeye bıraktığı şutlarıyla ünlü."],
+      ["Steven Gerrard", "EN", ["LIV"], "Uzaktan şutları ve İstanbul finalindeki liderliğiyle efsane kaptan."],
+      ["Trent Alexander-Arnold", "EN", ["LIV"], "Oyun kurucu sağ bek rolünde asist rekorları kıran yıldız."],
+      ["Darwin Núñez", "UY", ["BEN","LIV"], "Yüksek sprint hızı ve fizik gücüyle kaos yaratan santrafor."],
+      ["Frank Lampard", "EN", ["CHE","MCI"], "Tarihin en skorer orta sahalarından biri olarak efsaneleşti."],
+      ["John Terry", "EN", ["CHE","AVL"], "Kendini topun önüne atmaktan çekinmeyen savaşçı kaptan."],
+      ["N'Golo Kanté", "FR", ["CHE"], "Gülümsemesi ve her yerde biten enerjisiyle dünyanın sevgilisi."],
+      ["Olivier Giroud", "FR", ["ARS","CHE","MIL"], "Hava toplarında ve tek vuruş akrobatik gollerde usta santrafor."],
+      ["Ashley Cole", "EN", ["ARS","CHE","ROM"], "Modern futbolun en eksiksiz sol beklerinden biri."],
+      ["Cesc Fàbregas", "ES", ["ARS","BAR","CHE"], "Genç yaşta kaptanlık yapan müthiş pasör orta saha."],
+      ["Petr Čech", "CZ", ["CHE","ARS"], "Kasklı görüntüsü ve gol yememe rekorlarıyla efsane kaleci."],
+      ["Antonio Conte", "IT", ["JUV"], "Bitmeyen hırsıyla orta sahada savaşan eski kaptan."],
+      ["Harry Kane", "EN", ["TOT","BAY"], "Hem oyun kurucu hem kusursuz bitirici rolündeki gol makinesi."],
+      ["Son Heung-min", "KR", ["LEV","TOT"], "İki ayağını da eşit kullanan güleryüzlü Asyalı süper yıldız."],
+      ["Hugo Lloris", "FR", ["LYO","TOT"], "Fransa ile Dünya Kupası kaldıran çevik kaleci."],
+      ["Jan Vertonghen", "BE", ["AJA","TOT","BEN"], "Zarif stoper oyununu uzun yıllar sürdüren Belçikalı."],
+      ["Toby Alderweireld", "BE", ["AJA","ATM","TOT"], "Uzun çapraz paslarıyla hücum başlatan stoper."],
+      ["Rafael van der Vaart", "NL", ["AJA","TOT","RMA"], "Etkili sol ayağıyla uzaktan goller atan Hollandalı."],
+      ["Edgar Davids", "NL", ["AJA","MIL","JUV","BAR","INT","TOT"], "Gözlükleri ve hırçın stiliyle 'Pitbull' lakaplı efsane."],
+      ["Manuel Neuer", "DE", ["BAY"], "Libero-kaleci kavramını icat eden efsane Alman eldiven."],
+      ["Thomas Müller", "DE", ["BAY"], "Boş alanları herkesten önce gören 'Raumdeuter' lakaplı yıldız."],
+      ["Joshua Kimmich", "DE", ["BAY"], "Hem sağ bek hem orta sahada yüksek tempo ve asist üreten lider."],
+      ["Philipp Lahm", "DE", ["BAY"], "Kariyerinde hiç kırmızı kart görmeyen kusursuz kaptan."],
+      ["Bastian Schweinsteiger", "DE", ["BAY","MUN"], "Savaşçı karakteriyle Dünya Kupası kaldıran orta saha."],
+      ["Mats Hummels", "DE", ["BAY","DOR","ROM"], "Geriden pas kalitesi ve zamanlamasıyla ünlü stoper."],
+      ["Marco Reus", "DE", ["DOR"], "Sadakati ve tekniğiyle sarı duvarın efsane kaptanı."],
+      ["Mario Götze", "DE", ["DOR","BAY"], "Dünya Kupası finalinde attığı galibiyet golüyle unutulmayan yetenek."],
+      ["Jadon Sancho", "EN", ["DOR","MUN","CHE"], "Dar alanda çabuk bilek hareketleriyle parlayan kanat."],
+      ["Nuri Şahin", "TR", ["DOR","RMA","LIV"], "Erken yaşta Bundesliga şampiyonu olan sol ayaklı oyun kurucu."],
+      ["Michael Ballack", "DE", ["LEV","BAY","CHE"], "Güçlü şutları ve hava toplarıyla tanınan şanssız yıldız."],
+      ["Lúcio", "BR", ["LEV","BAY","INT","JUV"], "Sert savunması ve ileri çıkışlarıyla ünlü Brezilyalı stoper."],
+      ["Zé Roberto", "BR", ["RMA","LEV","BAY"], "İnanılmaz fizik kondisyonuyla 40'lı yaşlara kadar oynayan usta."],
+      ["Dimitar Berbatov", "BG", ["LEV","TOT","MUN"], "Yumuşak top kontrolü ve sakinliğiyle futbolu kolay gösteren forvet."],
+      ["Granit Xhaka", "CH", ["ARS","LEV"], "Sert sol ayak şutları ve namağlup şampiyonluktaki liderliğiyle ünlü."],
+      ["Paolo Maldini", "IT", ["MIL"], "Tüm kariyerini tek kulüpte geçiren savunmanın mutlak sanatçısı."],
+      ["Alessandro Nesta", "IT", ["LAZ","MIL"], "Kusursuz kayarak müdahaleleriyle zarafetin simgesi stoper."],
+      ["Filippo Inzaghi", "IT", ["JUV","MIL"], "Ofsayt çizgisinde yaşayan ve fırsatçılığıyla kupa getiren golcü."],
+      ["Andriy Shevchenko", "UA", ["MIL","CHE"], "İki ayağıyla da kusursuz bitiren Altın Top sahibi Ukraynalı."],
+      ["Cafu", "BR", ["ROM","MIL"], "Bitmeyen enerjisiyle iki Dünya Kupası kaldıran sağ bek."],
+      ["Javier Zanetti", "AR", ["INT"], "Sadece tek kulüple 850'den fazla maça çıkan çelik gibi kaptan."],
+      ["Lautaro Martínez", "AR", ["INT"], "Kısa boyuna rağmen hava toplarında etkili, hırslı kaptan."],
+      ["Diego Milito", "AR", ["INT"], "Şampiyonlar Ligi finalinde attığı iki golle üçleme getiren golcü."],
+      ["Alessandro Del Piero", "IT", ["JUV"], "Sol köşeden uzak direğe bıraktığı plase şutlarla efsaneleşti."],
+      ["Giorgio Chiellini", "IT", ["JUV"], "Sert markajı ve saha içi zekasıyla ünlü savunma savaşçısı."],
+      ["Pavel Nedvěd", "CZ", ["LAZ","JUV"], "Bitmeyen enerjisi ve güçlü şutlarıyla Altın Top kazanan efsane."],
+      ["Kenan Yıldız", "TR", ["JUV"], "Genç yaşta 10 numarayı devralıp Avrupa'da parlayan Türk yetenek."],
+      ["Paulo Dybala", "AR", ["JUV","ROM"], "Maskeli gol sevinci ve sol ayak tekniğiyle ünlü 'La Joya'."],
+      ["Gonzalo Higuaín", "AR", ["RMA","NAP","JUV","MIL","CHE"], "İtalya'da bir sezonda 36 gol atarak tarihe geçen santrafor."],
+      ["Francesco Totti", "IT", ["ROM"], "Roma şehrinde tek formayla krallığını ilan eden efsane kaptan."],
+      ["Daniele De Rossi", "IT", ["ROM"], "Hırsı ve liderliğiyle orta sahada duvar olan İtalyan gladyatör."],
+      ["Gabriel Batistuta", "AR", ["ROM"], "Mermi gibi şutlarıyla 'Batigol' lakabını alan Arjantinli ikon."],
+      ["Juan Román Riquelme", "AR", ["BAR","VIL"], "Ağır ama durdurulamaz oyun zekasıyla bilinen klasik 10 numara."],
+      ["Diego Maradona", "AR", ["BAR","NAP","SEV"], "Napoli'yi tek başına zirveye taşıyan tarihin en büyük efsanelerinden."],
+      ["Khvicha Kvaratskhelia", "GE", ["NAP","PSG"], "Düşük çorapları ve kıvrak çalımlarıyla Gürcistan'dan parlayan yıldız."],
+      ["Ezequiel Lavezzi", "AR", ["NAP","PSG"], "Sürati ve mücadeleci ruhuyla taraftarların sevgilisi kanat."],
+      ["Bruno Guimarães", "BR", ["LYO","NEW"], "Orta sahada hırsı ve oyun kuruşuyla Newcastle'ın lideri."],
+      ["Alexander Isak", "SE", ["DOR","NEW"], "Uzun boyuna rağmen akıcı tekniğiyle parlayan İsveçli golcü."],
+      ["Alan Shearer", "EN", ["NEW"], "Premier Lig tarihinin en çok gol atan efsane santraforu."],
+      ["Emiliano Martínez", "AR", ["ARS","AVL"], "Penaltı kurtarışları ve psikolojik savaşlarıyla Dünya Kupası sahibi."],
+      ["Ollie Watkins", "EN", ["AVL"], "Savunma arkasına koşuları ve çalışkanlığıyla parlayan İngiliz forvet."],
+      ["Unai Emery", "ES", ["VAL","SEV","PSG","ARS","VIL","AVL"], "Avrupa Ligi kupalarının efendisi olan taktik deha."],
+      ["Ivan Rakitić", "HR", ["SEV","BAR"], "Finalde erken golü ve pas kalitesiyle kupa kazandıran orta saha."],
+      ["Dani Parejo", "ES", ["RMA","VAL","VIL"], "Sakin temposu ve duran top ustalığıyla İspanya'nın maestrosu."],
+      ["Pau Torres", "ES", ["VIL","AVL"], "Sol ayağıyla geriden temiz oyun kuran İspanyol stoper."],
+      ["Darwin Núñez", "UY", ["BEN","LIV"], "Yüksek atletik gücüyle tehlike yaratan santrafor."],
+      ["Enzo Fernández", "AR", ["BEN","CHE"], "Dünya Kupası en iyi genç oyuncusu seçilen pasör orta saha."],
+      ["João Félix", "PT", ["BEN","ATM","CHE","BAR","MIL"], "Yumuşak dokunuşları ve tekniğiyle yüksek bonservis gören yetenek."],
+      ["Nemanja Matić", "RS", ["BEN","CHE","MUN","ROM","LYO"], "Sol ayağı ve sakin oyunuyla orta sahanın kilit ismi."],
+      ["Axel Witsel", "BE", ["BEN","DOR","ATM"], "Kıvırcık saçları ve yüksek pas yüzdesiyle tanınan orta saha."],
+      ["Fábio Coentrão", "PT", ["BEN","RMA"], "Hücuma bindirmeleriyle dikkat çeken sol bek."],
+      ["Éder Militão", "BR", ["POR","RMA"], "Hızı ve hava hakimiyetiyle parlayan Brezilyalı stoper."],
+      ["Vitinha", "PT", ["POR","PSG"], "Orta sahada topu saklayıp tempo belirleyen dinamik oyun kurucu."],
+      ["Luis Díaz", "CO", ["POR","LIV"], "Durmak bilmeyen driplingleriyle sol kanatta fırtına estiren oyuncu."],
+      ["Deco", "PT", ["POR","BAR","CHE"], "İki farklı takımla Şampiyonlar Ligi kazanan dahi oyun kurucu."],
+      ["Ricardo Carvalho", "PT", ["POR","CHE","RMA"], "Zamanlama ve oyun okuma becerisiyle öne çıkan zarif stoper."],
+      ["Matthijs de Ligt", "NL", ["AJA","JUV","BAY","MUN"], "19 yaşında kaptanlık pazubandını takan güçlü stoper."],
+      ["André Onana", "CM", ["AJA","INT","MUN"], "Ayak tekniğiyle oyun kuran cesur Kamerunlu kaleci."],
+      ["Lisandro Martínez", "AR", ["AJA","MUN"], "Sert müdahaleleriyle 'Kasap' lakaplı mücadeleci sol stoper."],
+      ["Antony", "BR", ["AJA","MUN"], "İçe kat edip sol ayağıyla uzak köşeyi arayan çalımlı kanat."],
+      ["Noussair Mazraoui", "MA", ["AJA","BAY","MUN"], "Dar alanda teknik ve çok yönlü Faslı bek."],
+      ["Sébastien Haller", "CI", ["AJA","DOR"], "Hava toplarında etkili, zorlukları aşarak geri dönen golcü."],
+      ["Karim Benzema", "FR", ["LYO","RMA"], "Altın Top kazanan soğukkanlı Fransız golcü."],
+      ["Michael Essien", "GH", ["LYO","CHE","RMA","MIL"], "Fizik gücüyle 'Bizon' lakabını alan durdurulamaz orta saha."],
+      ["Miralem Pjanić", "BA", ["LYO","ROM","JUV","BAR","BJK"], "Serbest vuruşların usta ismi Bosnalı maestro."],
+      ["Samuel Umtiti", "FR", ["LYO","BAR"], "Dünya Kupası yarı finalinde attığı kafa golüyle hatırlanan stoper."],
+      ["Ferland Mendy", "FR", ["LYO","RMA"], "Bire birde geçilmesi en zor savunmacı sol beklerden."],
+      ["Bradley Barcola", "FR", ["LYO","PSG"], "Uzun adımlarıyla kanatta hızla ilerleyen genç Fransız."],
+      ["Lucas Paquetá", "BR", ["MIL","LYO"], "Şık çalımları ve mücadele gücüyle öne çıkan Brezilyalı."],
+      ["Miroslav Klose", "DE", ["BAY","LAZ"], "Dünya Kupaları tarihinin en çok gol atan efsane forveti."],
+      ["Sergej Milinković-Savić", "RS", ["LAZ"], "Hem uzun boylu hem teknik, ceza sahası içi canavar orta saha."],
+      ["Diego Simeone", "AR", ["LAZ","INT","ATM"], "Sert ve hırçın oyun tarzını teknik direktörlüğüne de taşıyan lider."],
+      ["Hernán Crespo", "AR", ["LAZ","INT","CHE","MIL"], "Kusursuz bitiriciliğiyle İtalya ve İngiltere'de iz bırakan forvet."],
+      ["Stefan de Vrij", "NL", ["LAZ","INT"], "Sakin müdahaleleri ve pozisyon bilgisiyle güven veren stoper."],
+      ["Lucas Biglia", "AR", ["LAZ","MIL"], "Sade ve disiplinli paslarıyla oyunu dengeleyen ön libero."],
+      ["Pedro", "ES", ["BAR","CHE","ROM","LAZ"], "İki ayağını da iyi kullanan kupa koleksiyoneri kanat."],
+      ["Mattéo Guendouzi", "FR", ["ARS","LAZ"], "Bitmeyen hırsı ve uzun saçlarıyla dikkat çeken orta saha."],
+      ["Alessio Romagnoli", "IT", ["ROM","MIL","LAZ"], "Sol ayaklı, sakin oyun kuran İtalyan stoper."],
+      ["Ederson", "BR", ["BEN","MCI"], "Ayakla pas kalitesi en yüksek kalecilerden."],
+      ["Nélson Semedo", "PT", ["BEN","BAR"], "Yüksek süratiyle çizgiyi boydan boya kullanan sağ bek."],
+      ["Carlos Soler", "ES", ["VAL","PSG"], "Duran toplar ve penaltı ustalığıyla öne çıkan orta saha."],
+      ["Nicolás Otamendi", "AR", ["POR","VAL","MCI","BEN"], "Hırçın müdahaleleriyle Dünya Kupası kaldıran Arjantinli stoper."],
+      ["Rodrigo Moreno", "ES", ["BEN","VAL"], "Hızlı sol ayak bitiriciliğiyle tanınan İspanyol forvet."],
+      ["Francis Coquelin", "FR", ["ARS","VAL","VIL"], "Sert presi ve mücadelesiyle tanınan ön libero."],
+      ["Gerard Moreno", "ES", ["VIL"], "Sakin bitiriciliğiyle Avrupa Ligi kupası getiren golcü."],
+      ["Giuseppe Rossi", "IT", ["MUN","VIL"], "Sakatlıklara rağmen sol ayak tekniğiyle parlayan forvet."],
+      ["Robert Pirès", "FR", ["ARS","VIL","AVL"], "Zarif adımları ve gol katkısıyla Yenilmezler'in kilit ismi."],
+      ["Santi Cazorla", "ES", ["VIL","ARS"], "İki ayağını da kusursuz kullanan güleryüzlü sihirbaz."],
+      ["Pepe Reina", "ES", ["BAR","LIV","NAP","BAY","MIL","AVL","VIL"], "İnanılmaz kulüp kariyeri ve liderliğiyle ünlü İspanyol kaleci."],
+      ["Yeremy Pino", "ES", ["VIL"], "Genç yaşta cesur driplingleriyle parlayan İspanyol kanat."],
+      ["Takefusa Kubo", "JP", ["RMA","VIL"], "Dar alan tekniği ve süratiyle Japon futbolunun yıldızı."],
+      ["Florian Wirtz", "DE", ["LEV"], "İnanılmaz oyun zekası ve çalımlarıyla Avrupa'nın gözdesi."],
+      ["Jeremie Frimpong", "NL", ["LEV"], "Bir kanat oyuncusu gibi gol ve asist üreten roket sağ bek."],
+      ["Álex Grimaldo", "ES", ["BAR","BEN","LEV"], "Frikik ve sol ayak ortalarıyla rekorlar kıran bek."],
+      ["Patrik Schick", "CZ", ["ROM","LEV"], "Avrupa Şampiyonası'nda orta sahadan attığı golle unutulmayan forvet."],
+      ["Hakan Arıkan", "TR", ["BJK","TR","ESK"], "Süper Lig'de uzun yıllar eldiven giyen tecrübeli kaleci."],
+      ["Diego Carlos", "BR", ["SEV","AVL"], "Röveşata kurtarışları ve sert fiziğiyle bilinen stoper."],
+      ["Jules Koundé", "FR", ["SEV","BAR"], "Hem stoperde hem sağ bekte üst düzey oynayan şık savunmacı."],
+      ["Jesús Navas", "ES", ["SEV","MCI"], "Sürati ve istikrarıyla Dünya Kupası ve Avrupa kupaları kaldıran kaptan."],
+      ["Éver Banega", "AR", ["VAL","INT","SEV"], "Orta alanda temposu ve pas tekniğiyle fark yaratan Arjantinli."],
+      ["Luuk de Jong", "NL", ["SEV","BAR"], "Son dakika kafa golleriyle kurtarıcı rolü üstlenen dev golcü."],
+      ["Carlos Bacca", "CO", ["SEV","MIL","VIL"], "Hızlı çıkışları ve bitiriciliğiyle Avrupa Ligi şampiyonu forvet."],
+      ["Steven Nzonzi", "FR", ["SEV","ROM","GS"], "Uzun boyu ve sakin paslarıyla Dünya Kupası kazanan ön libero."],
+      ["Fernando Reges", "BR", ["POR","MCI","SEV","GS"], "Orta sahada ahtapot gibi top kapan tecrübeli Brezilyalı."],
+      ["Marcao", "BR", ["GS","SEV"], "Sert sol stoper oyunu ve hırsıyla tanınan Brezilyalı."],
+      ["Ozan Kabak", "TR", ["GS","LIV"], "Genç yaşta Avrupa'nın dev liglerinde forma giyen stoper."],
+      ["Loris Karius", "DE", ["LIV","BJK"], "Şampiyonlar Ligi finaliyle hatırlanan Alman kaleci."],
+      ["Gary Medel", "CL", ["SEV","INT","BJK"], "Pitbull lakabıyla sahada herkese kafa tutan savaşçı."],
+      ["Adem Ljajić", "RS", ["ROM","INT","BJK"], "Etkili frikikleri ve şık bilekleriyle tanınan Sırp 10 numara."],
+      ["José Sosa", "AR", ["BAY","NAP","ATM","MIL","BJK","TS","FB"], "Duran top ustalığıyla üç büyük Anadolu ve İstanbul ekibinde oynadı."],
+      ["Cyle Larin", "CA", ["BJK"], "Arka direkte yaptığı bitirici vuruşlarla şampiyonluk getiren forvet."],
+      ["Yusuf Yazıcı", "TR", ["TS"], "Sol ayağıyla uzak şutları ve hat-trickleriyle tanınan orta saha."],
+      ["Domagoj Vida", "HR", ["BJK"], "Dünya Kupası ikinciliği yaşayan hırslı ve savaşçı stoper."],
+      ["Fikayo Tomori", "EN", ["CHE","MIL"], "Yüksek hızı ve agresif markajıyla öne çıkan İngiliz stoper."],
+      ["Ruben Loftus-Cheek", "EN", ["CHE","MIL"], "Güçlü fiziğiyle orta sahadan top süren İngiliz oyuncu."],
+      ["Christian Pulisic", "US", ["DOR","CHE","MIL"], "Hızı ve bitiriciliğiyle 'Captain America' lakaplı kanat."],
+      ["Theo Hernández", "FR", ["ATM","RMA","MIL"], "Güçlü deparlarıyla bir forvet kadar etkili sol bek."],
+      ["Rafael Leão", "PT", ["MIL"], "Gülümseyerek attığı çalımlarla sol kanatta durdurulamaz yıldız."],
+      ["Tijjani Reijnders", "NL", ["MIL"], "Zarif driplingleri ve enerjisiyle orta sahada parlayan Hollandalı."],
+      ["Gennaro Gattuso", "IT", ["MIL"], "Bitmeyen hırsı ve sert müdahaleleriyle orta sahanın savaşçısı."],
+      ["Franco Baresi", "IT", ["MIL"], "20 yıl boyunca kırmızı-siyah formayla kaptanlık yapan efsane."],
+      ["Dida", "BR", ["MIL"], "Şampiyonlar Ligi finalindeki penaltı kurtarışlarıyla ünlü kaleci."],
+      ["Gabriel Jesus", "BR", ["MCI","ARS"], "Pres gücü ve hareketliliğiyle savunmaları yıpratan forvet."],
+      ["Bukayo Saka", "EN", ["ARS"], "Sol ayağıyla içe kat edip hem gol hem asist üreten genç ikon."],
+      ["Declan Rice", "EN", ["ARS"], "Orta sahada top kapma ve liderlik konusunda dünyanın en iyilerinden."],
+      ["Martin Ødegaard", "NO", ["RMA","ARS"], "Kaptanlığı, oyun zekası ve sol ayak ara paslarıyla takımın beyni."],
+      ["William Saliba", "FR", ["ARS"], "Sakinliği, hızı ve ikili mücadele gücüyle kaya gibi stoper."],
+      ["Leandro Trossard", "BE", ["ARS"], "İki ayağını da iyi kullanan soğukkanlı joker hücumcu."],
+      ["Jorginho", "IT", ["NAP","CHE","ARS"], "Sekerek attığı penaltılar ve pas temposuyla bilinen İtalyan."],
+      ["Aaron Ramsey", "WL", ["ARS","JUV"], "Ceza sahasına yaptığı geç koşularla kritik goller atan orta saha."],
+      ["Thomas Partey", "GH", ["ATM","ARS"], "Orta sahada fizik gücü ve uzaktan şutlarıyla bilinen ön libero."],
+      ["Diego Godín", "UY", ["VIL","ATM","INT"], "Sert savunması ve şampiyonluk getiren kafa golüyle efsane kaptan."],
+      ["Jan Oblak", "SI", ["BEN","ATM"], "Yıllardır Avrupa'nın en az gol yiyen duvar gibi kalecisi."],
+      ["Marcos Llorente", "ES", ["RMA","ATM"], "Anfield'da attığı iki golle tarihe geçen çok yönlü atlet."],
+      ["Rodrigo De Paul", "AR", ["VAL","ATM"], "Savaşçı ruhu ve pas kalitesiyle Dünya Kupası'nın motoru."],
+      ["Yannick Carrasco", "BE", ["ATM"], "Hızlı kanat driplingleriyle savunmaları açan Belçikalı."],
+      ["Moussa Sissoko", "FR", ["NEW","TOT"], "Güçlü fiziği ve koşularıyla orta sahada direnç katan Fransız."],
+      ["Dejan Kulusevski", "SE", ["JUV","TOT"], "Güçlü sol ayağı ve oyun görüşüyle parlayan İsveçli."],
+      ["Pedro Porro", "ES", ["MCI","TOT"], "Hücuma bindirmeleri ve sert ortalarıyla bilinen sağ bek."],
+      ["Richarlison", "BR", ["TOT"], "Mücadelesi ve Dünya Kupası röveşata golüyle hatırlanan forvet."],
+      ["Rodrigo Bentancur", "UY", ["JUV","TOT"], "Top kapma ve oyun kurma dengesini sağlayan orta saha."],
+      ["Yves Bissouma", "ML", ["TOT"], "Baskı altında şık çalımlarla çıkan dinamik ön libero."],
+      ["Kieran Trippier", "EN", ["TOT","ATM","NEW"], "Kusursuz ortaları ve frikikleriyle tanınan İngiliz sağ bek."],
+      ["Anthony Gordon", "EN", ["NEW"], "Yüksek sprint hızı ve ön alan baskısıyla parlayan kanat."],
+      ["Sandro Tonali", "IT", ["MIL","NEW"], "Hırsı ve oyun kurma yeteneğiyle yeni Pirlo benzetmesi alan oyuncu."],
+      ["Nick Pope", "EN", ["NEW"], "Hava topları ve çizgi kurtarışlarıyla güven veren uzun kaleci."],
+      ["Douglas Luiz", "BR", ["MCI","AVL","JUV"], "Duran topları ve oyun temposuyla öne çıkan orta saha."],
+      ["Leon Bailey", "JM", ["LEV","AVL"], "Patlayıcı hızı ve sol ayak şutlarıyla tehlikeli kanat."],
+      ["John McGinn", "SC", ["AVL"], "Güçlü fiziği ve bitmeyen mücadele ruhuyla sevilen kaptan."],
+      ["Lucas Digne", "FR", ["PSG","BAR","AVL"], "Etkili sol ayak ortalarıyla bilinen Fransız bek."],
+      ["Youri Tielemans", "BE", ["AVL"], "Ceza sahası dışından çıkardığı şutlarla ünlü orta saha."],
+      ["Emre Can", "DE", ["BAY","LIV","JUV","DOR"], "Stoper ve orta sahada görev yapan güçlü Alman kaptan."],
+      ["Niklas Süle", "DE", ["BAY","DOR"], "Dev cüssesine rağmen yüksek sprint hızına sahip stoper."],
+      ["Marcel Sabitzer", "AT", ["BAY","MUN","DOR"], "Sert uzaktan şutları ve temposuyla bilinen Avusturyalı."],
+      ["Donyell Malen", "NL", ["DOR"], "Hızlı bitiriciliğiyle öne çıkan Hollandalı hücumcu."],
+      ["Serhou Guirassy", "GN", ["DOR"], "Ceza sahasında bitiriciliğiyle gol krallığına yürüyen forvet."],
+      ["Raphaël Guerreiro", "PT", ["DOR","BAY"], "Oyun zekası yüksek, teknik sol ayak joker."],
+      ["Kingsley Coman", "FR", ["PSG","JUV","BAY"], "Kariyerinin her sezonunda lig şampiyonluğu yaşayan süratli kanat."],
+      ["Dayot Upamecano", "FR", ["BAY"], "Atletizmi ve güçlü müdahaleleriyle tanınan Fransız stoper."],
+      ["Benjamin Pavard", "FR", ["BAY","INT"], "Dünya Kupası'nda attığı dış ayak volesiyle efsaneleşen savunmacı."],
+      ["Jamal Musiala", "DE", ["BAY"], "Dar alanda adeta dans ederek adam geçen genç dahi."],
+      ["Alphonso Davies", "CA", ["BAY"], "İnanılmaz sprint hızıyla dünyaca ünlü sol bek."],
+      ["Michael Olise", "FR", ["BAY"], "Sol ayağıyla zarif çalımlar ve kavisli şutlar üreten yıldız."],
+      ["Yann Sommer", "CH", ["BAY","INT"], "Refleksleri ve penaltı kurtarışlarıyla devleşen İsviçreli kaleci."],
+      ["Nicolò Barella", "IT", ["INT"], "Bitmeyen enerjisi ve dış ayak şutlarıyla İtalya'nın yıldızı."],
+      ["Alessandro Bastoni", "IT", ["INT"], "Sol ayağıyla kanat gibi orta kesen modern stoper."],
+      ["Federico Dimarco", "IT", ["INT"], "Kusursuz sol ayak ortaları ve frikikleriyle öne çıkan bek."],
+      ["Marcus Thuram", "FR", ["INT"], "Gücü ve hızıyla savunmaları dağıtan Fransız forvet."],
+      ["Denzel Dumfries", "NL", ["INT"], "Sağ çizgideki fiziksel üstünlüğüyle tanınan Hollandalı."],
+      ["Dušan Vlahović", "RS", ["JUV"], "Sert sol ayak şutları ve frikikleriyle bilinen Sırp golcü."],
+      ["Bremer", "BR", ["JUV"], "Hava hakimiyeti ve ikili mücadele gücüyle kaya gibi stoper."],
+      ["Danilo", "BR", ["POR","RMA","MCI","JUV"], "Kariyerinde üç büyük ligde de kupa kaldıran tecrübeli kaptan."],
+      ["Teun Koopmeiners", "NL", ["JUV"], "Ceza sahası dışı şutları ve duran toplarıyla etkili orta saha."],
+      ["Weston McKennie", "US", ["JUV"], "Bitmeyen enerjisi ve hava toplarıyla joker orta saha."],
+      ["Manuel Locatelli", "IT", ["MIL","JUV"], "Uzak mesafe şutları ve pas kalitesiyle İtalyan orta saha."],
+      ["Lorenzo Insigne", "IT", ["NAP"], "Soldan içe kat edip uzak köşeyi bulan kısa boylu kaptan."],
+      ["Dries Mertens", "BE", ["NAP","GS"], "Napoli tarihinin en çok gol atan yıldızı."],
+      ["Kalidou Koulibaly", "SN", ["NAP","CHE"], "Fizik gücü ve müdahaleleriyle duvar gibi Senegalli stoper."],
+      ["Fabián Ruiz", "ES", ["NAP","PSG"], "Zarif sol ayağı ve uzak şutlarıyla Avrupa şampiyonu orta saha."],
+      ["Stanislav Lobotka", "SK", ["NAP"], "Kısa boyu ve baskı kırma becerisiyle orta sahanın dinamosu."],
+      ["Matteo Politano", "IT", ["INT","NAP"], "Sol ayağıyla içe kat edip orta ve şut arayan kanat."],
+      ["Giacomo Raspadori", "IT", ["NAP"], "İki ayağını da kullanan hareketli İtalyan hücumcu."],
+      ["Lorenzo Pellegrini", "IT", ["ROM"], "Duran topları ve liderliğiyle Roma kaptanı."],
+      ["Bryan Cristante", "IT", ["MIL","BEN","ROM"], "Fizik gücü ve çok yönlülüğüyle bilinen İtalyan orta saha."],
+      ["Stephan El Shaarawy", "IT", ["MIL","ROM"], "Saç stili ve içe kat eden şutlarıyla tanınan kanat."],
+      ["Tammy Abraham", "EN", ["CHE","ROM","MIL"], "Uzun boyu ve bitiriciliğiyle Avrupa'da kupa kazanan forvet."],
+      ["Evan Ndicka", "CI", ["ROM"], "Sol ayaklı atletik ve sakin stoper."],
+      ["Matteo Darmian", "IT", ["MIL","MUN","INT"], "Hem sağda hem solda disiplinle oynayan joker savunmacı."],
+      ["Giovanni Di Lorenzo", "IT", ["NAP"], "İstikrarı ve kaptanlığıyla tanınan sağ bek."],
+      ["Scott McTominay", "SC", ["MUN","NAP"], "Ceza sahasına geç koşularıyla sürpriz goller atan orta saha."],
+      ["Billy Gilmour", "SC", ["CHE","NAP"], "Sade ve yüksek pas yüzdeli genç İskoç oyun kurucu."],
+      ["David Neres", "BR", ["AJA","BEN","NAP"], "Bilek hareketleri ve çalımlarıyla öne çıkan solak kanat."],
+      ["Piotr Zieliński", "PL", ["NAP","INT"], "İki ayağıyla da şut atabilen zarif Polonyalı orta saha."],
+      ["Mehdi Taremi", "IR", ["POR","INT"], "Oyun zekası ve penaltı ustalığıyla bilinen golcü."],
+      ["Marko Arnautović", "AT", ["INT"], "Güçlü fiziği ve sert şutlarıyla tanınan tecrübeli forvet."],
+      ["Riyad Mahrez", "DZ", ["MCI"], "Kusursuz top kontrolü ve sol ayak plaseleriyle bilinen kanat."],
+      ["Aymeric Laporte", "ES", ["MCI"], "Sol ayağıyla uzun diyagonal paslar atan stoper."],
+      ["Kyle Walker", "EN", ["TOT","MCI","MIL"], "İnanılmaz geri dönüş hızıyla kanatları kilitleyen sağ bek."],
+      ["John Stones", "EN", ["MCI"], "Stoperden orta sahaya evrilen zarif İngiliz savunmacı."],
+      ["Nathan Aké", "NL", ["CHE","MCI"], "Sakin oyunu ve sol stoper/bek jokeri olmasıyla önemli parça."],
+      ["Mateo Kovačić", "HR", ["INT","RMA","CHE","MCI"], "Baskı altında topla çıkışı ve kupa koleksiyonuyla ünlü."],
+      ["Joško Gvardiol", "HR", ["MCI"], "Sol ayağıyla stoperde ve bekte goller atan genç yıldız."],
+      ["Savinho", "BR", ["MCI"], "Çabuk çalımları ve temposuyla yükselen Brezilyalı kanat."],
+      ["Manuel Akanji", "CH", ["DOR","MCI"], "Sakinliği ve hızıyla her savunma pozisyonunda oynayan stoper."],
+      ["Cole Palmer", "EN", ["MCI","CHE"], "Soğukkanlı penaltıları ve sol ayak şutlarıyla parlayan genç yıldız."],
+      ["Reece James", "EN", ["CHE"], "Güçlü fiziği ve isabetli ortalarıyla öne çıkan kaptan sağ bek."],
+      ["Moisés Caicedo", "EC", ["CHE"], "Top kapma ve pres gücüyle orta sahanın dinamosu."],
+      ["Pedro Neto", "PT", ["LAZ","CHE"], "Süratli çıkışlarıyla tehlike yaratan Portekizli kanat."],
+      ["Marc Cucurella", "ES", ["BAR","CHE"], "Kıvırcık saçları ve yüksek enerjisiyle Avrupa şampiyonu bek."],
+      ["Nicolas Jackson", "SN", ["VIL","CHE"], "Hızlı koşuları ve bağlantı oyunuyla gelişen santrafor."],
+      ["César Azpilicueta", "ES", ["CHE","ATM"], "Disiplini ve liderliğiyle tüm kupaları kaldıran kaptan."],
+      ["Willian", "BR", ["CHE","ARS"], "Çabuk adımları ve frikik golleriyle bilinen Brezilyalı."],
+      ["David Luiz", "BR", ["BEN","CHE","PSG","ARS"], "Kıvırcık saçları ve uzak şutlarıyla tanınan renkli stoper."],
+      ["Oscar", "BR", ["CHE"], "Genç yaşta tekniğiyle parlayan Brezilyalı hücum orta sahası."],
+      ["Florent Malouda", "FR", ["LYO","CHE","TS"], "Güçlü sol ayağıyla bilinen Fransız kanat."],
+      ["Salomon Kalou", "CI", ["CHE"], "Kritik anlarda oyuna girip katkı veren çalışkan forvet."],
+      ["Jadon Sancho", "EN", ["DOR","MUN","CHE"], "Çalımları ve yaratıcılığıyla bilinen İngiliz kanat."],
+      ["Diogo Jota", "PT", ["ATM","LIV"], "Ceza sahasında kafa vuruşları ve hareketliliğiyle etkili forvet."],
+      ["Cody Gakpo", "NL", ["LIV"], "Soldan içe kat edip sert şutlar çıkaran Hollandalı."],
+      ["Ryan Gravenberch", "NL", ["AJA","BAY","LIV"], "Uzun bacakları ve zarif dönüşleriyle orta sahada parladı."],
+      ["Dominik Szoboszlai", "HU", ["LIV"], "Yüksek temposu ve uzak mesafe füzeleriyle tanınan kaptan."],
+      ["Alexis Mac Allister", "AR", ["LIV"], "Oyun zekası ve sakin paslarıyla Dünya Kupası şampiyonu."],
+      ["Andrew Robertson", "SC", ["LIV"], "Sol çizgide bitmeyen enerjisiyle asist rekorları kıran kaptan."],
+      ["Ibrahima Konaté", "FR", ["LIV"], "Fizik gücü ve hızıyla savunmada güven veren Fransız."],
+      ["Fabinho", "BR", ["RMA","LIV"], "Uzun bacaklarıyla pas arası yapan kilit ön libero."],
+      ["Jordan Henderson", "EN", ["LIV","AJA"], "Saha içi liderliğiyle Şampiyonlar Ligi kaldıran kaptan."],
+      ["Takumi Minamino", "JP", ["LIV"], "Çalışkanlığı ve tekniğiyle dikkat çeken Japon oyuncu."],
+      ["Wataru Endo", "JP", ["LIV"], "İkili mücadelelerde pes etmeyen disiplinli ön libero."],
+      ["Federico Chiesa", "IT", ["JUV","LIV"], "Avrupa Şampiyonası'nda parlayan patlayıcı kanat."],
+      ["Thiago Alcântara", "ES", ["BAR","BAY","LIV"], "Adeta kadife dokunuşlu paslarıyla büyüleyen orta saha."],
+      ["Joel Matip", "CM", ["LIV"], "Zaman zaman orta sahaya yaptığı sürpriz driplinglerle ünlü stoper."],
+      ["Kostas Tsimikas", "GR", ["LIV"], "Etkili sol ayak ortalarıyla tanınan Yunan bek."],
+      ["Randal Kolo Muani", "FR", ["PSG"], "Patlayıcı hızıyla savunma arkasına sarkan Fransız forvet."],
+      ["Warren Zaïre-Emery", "FR", ["PSG"], "Çok genç yaşta olgun oyunuyla dikkat çeken orta saha."],
+      ["Nuno Mendes", "PT", ["PSG"], "İnanılmaz sürati ve enerjisiyle genç Portekizli sol bek."],
+      ["Gonçalo Ramos", "PT", ["BEN","PSG"], "Dünya Kupası'nda hat-trick yaparak parlayan santrafor."],
+      ["João Neves", "PT", ["BEN","PSG"], "Mücadelesi ve pas zekasıyla hızla yükselen Portekizli."],
+      ["Lucas Hernández", "FR", ["ATM","BAY","PSG"], "Sert savunması ve sol stoper/bek gücüyle Dünya Kupası sahibi."],
+      ["Presnel Kimpembe", "FR", ["PSG"], "Altyapıdan yetişip hırsıyla sevilen Fransız stoper."],
+      ["Idrissa Gueye", "SN", ["PSG"], "Top kapma istatistikleriyle öne çıkan dinamik ön libero."],
+      ["Georginio Wijnaldum", "NL", ["NEW","LIV","PSG","ROM"], "Kritik kafa golleri ve enerjisiyle unutulmayan orta saha."],
+      ["Julian Draxler", "DE", ["PSG","BEN"], "Zarif tekniği ve uzak şutlarıyla tanınan Alman oyuncu."],
+      ["Pablo Sarabia", "ES", ["RMA","SEV","PSG"], "Sol ayağıyla skor üreten çok yönlü İspanyol."],
+      ["Sergio Rico", "ES", ["SEV","PSG"], "Uzun boyuyla İspanya ve Fransa'da görev yapan kaleci."],
+      ["Layvin Kurzawa", "FR", ["PSG"], "Hücum katkısıyla bilinen sol bek."],
+      ["Serge Aurier", "CI", ["PSG","TOT","VIL","GS"], "Fizik gücü ve enerjisiyle öne çıkan sağ bek."],
+      ["Mauro Icardi", "AR", ["INT","PSG","GS"], "Ceza sahasındaki soğukkanlı bitiriciliğiyle ünlü golcü."],
+      ["Leandro Paredes", "AR", ["ROM","PSG","JUV"], "Sert müdahaleleri ve uzun paslarıyla Dünya Kupası sahibi."],
+      ["Javier Pastore", "AR", ["PSG","ROM"], "Zarif çalımlarıyla Paris'in ilk büyük yıldızlarından."],
+      ["Maxwell", "BR", ["AJA","INT","BAR","PSG"], "Sessiz ama kupa dolu kariyeriyle ünlü zarif sol bek."],
+      ["Thiago Motta", "IT", ["BAR","ATM","INT","PSG"], "Oyun zekası ve sakin temposuyla orta sahanın beyni."],
+      ["Alexandre Lacazette", "FR", ["LYO","ARS"], "Sırtı dönük oyunu ve golleriyle tanınan kaptan santrafor."],
+      ["Memphis Depay", "NL", ["MUN","LYO","BAR","ATM"], "Yaratıcı hücum tarzı ve şutlarıyla öne çıkan Hollandalı."],
+      ["Nabil Fekir", "FR", ["LYO"], "Kısa boyu ve güçlü sol ayağıyla Dünya Kupası kazanan oyuncu."],
+      ["Corentin Tolisso", "FR", ["LYO","BAY"], "Ceza sahası dışından şutlarıyla tanınan merkez orta saha."],
+      ["Houssem Aouar", "DZ", ["LYO","ROM"], "Zarif driplingleriyle öne çıkan teknik orta saha."],
+      ["Juninho Pernambucano", "BR", ["LYO"], "Futbol tarihinin en iyi frikikçisi olarak kabul edilen efsane."],
+      ["Karim Benzema", "FR", ["LYO","RMA"], "Oyun kurucu santrafor rolünün zirve ismi."],
+      ["Pepe", "PT", ["POR","RMA","BJK"], "Mücadelesi ve uzun ömürlü kariyeriyle efsane stoper."],
+      ["Hulk", "BR", ["POR"], "İnanılmaz fizik gücü ve sol ayak füzeleriyle tanınan yıldız."],
+      ["Ricardo Quaresma", "PT", ["BAR","INT","POR","CHE","BJK"], "Trivela denilince akla gelen ilk isim."],
+      ["Mehdi Taremi", "IR", ["POR","INT"], "Ceza sahası içinde etkili İranlı golcü."],
+      ["Diogo Costa", "PT", ["POR"], "Penaltı atışlarındaki üstün başarısıyla tanınan genç kaleci."],
+      ["Ángel Di María", "AR", ["BEN","RMA","MUN","PSG","JUV"], "Büyük maçların ve asistlerin solak ustası."],
+      ["Rui Costa", "PT", ["MIL","BEN"], "Zarif pasları ve 10 numara oyun zekasıyla efsane Portekizli."],
+      ["Pablo Aimar", "AR", ["VAL","BEN"], "Messi'nin idolü olan zarif Arjantinli oyun kurucu."],
+      ["Javier Saviola", "AR", ["BAR","RMA","SEV","BEN"], "Küçük tavşan lakaplı çevik Arjantinli forvet."],
+      ["Ezequiel Garay", "AR", ["RMA","BEN","VAL"], "Hava hakimiyeti ve penaltılarıyla tanınan stoper."],
+      ["Ramires", "BR", ["BEN","CHE"], "Bitmeyen enerjisi ve Camp Nou'daki aşırtma golüyle ünlü."],
+      ["Eduardo Salvio", "AR", ["ATM","BEN"], "Süratiyle sağ çizgide etkili olan Arjantinli."],
+      ["André Gomes", "PT", ["BEN","VAL","BAR"], "Uzun boyu ve pas tekniğiyle bilinen orta saha."],
+      ["João Cancelo", "PT", ["BEN","VAL","INT","JUV","MCI","BAY","BAR"], "Avrupa'nın tüm dev liglerinde iz bırakan bek."],
+      ["Renato Sanches", "PT", ["BEN","BAY","PSG","ROM"], "Genç yaşta Avrupa Şampiyonası'nda parlayan güçlü orta saha."],
+      ["Dusan Tadić", "RS", ["AJA","FB"], "Asist rekorları kıran lider sol ayak."],
+      ["Daley Blind", "NL", ["AJA","MUN"], "Oyun görüşü ve pas kalitesiyle joker savunmacı."],
+      ["Michael Laudrup", "DK", ["JUV","BAR","RMA","AJA"], "Göz kapalı paslarıyla tarihin en zarif oyuncularından."],
+      ["Edwin van der Sar", "NL", ["AJA","JUV","MUN"], "Uzun boyu ve sakinliğiyle efsane kaleci."],
+      ["Patrick Kluivert", "NL", ["AJA","MIL","BAR","NEW","VAL"], "Şampiyonlar Ligi finalinde 18 yaşında gol atan forvet."],
+      ["Marc Overmars", "NL", ["AJA","ARS","BAR"], "Rüzgâr gibi süratiyle bilinen Hollandalı kanat."],
+      ["Ronald Koeman", "NL", ["AJA","BAR"], "Tarihin en çok gol atan savunmacısı ve frikik ustası."],
+      ["Rafael van der Vaart", "NL", ["AJA","TOT","RMA"], "Teknik kapasitesi yüksek Hollandalı oyun kurucu."],
+      ["Jari Litmanen", "FI", ["AJA","BAR","LIV"], "Zekası ve golleriyle Amsterdam'da efsaneleşen Fin yıldız."],
+      ["Nwankwo Kanu", "NG", ["AJA","INT","ARS"], "Uzun boyuna rağmen zarif çalımlarıyla ünlü Nijeryalı."],
+      ["Cristian Chivu", "RO", ["AJA","ROM","INT"], "Koruyucu başlığıyla hatırlanan sol ayaklı stoper."],
+      ["Thomas Vermaelen", "BE", ["AJA","ARS","BAR","ROM"], "Hava toplarında etkili ve lider ruhlu Belçikalı stoper."],
+      ["Davinson Sánchez", "CO", ["AJA","TOT","GS"], "Fizik gücü ve hızıyla tanınan Kolombiyalı stoper."],
+      ["Nicolás Tagliafico", "AR", ["AJA","LYO"], "Mücadele gücü yüksek Dünya Kupası şampiyonu sol bek."],
+      ["Jordan Henderson", "EN", ["LIV","AJA"], "Orta sahada liderliğiyle tanınan İngiliz kaptan."],
+      ["Arkadiusz Milik", "PL", ["AJA","NAP","JUV"], "Sol ayağıyla etkili bitiriciliğe sahip Polonyalı forvet."],
+      ["Mohammed Kudus", "GH", ["AJA"], "Güçlü fiziği ve şık çalımlarıyla parlayan Ganalı yetenek."],
+      ["Edson Álvarez", "MX", ["AJA"], "Sert müdahaleleriyle orta sahayı kilitleyen Meksikalı."],
+      ["Jurriën Timber", "NL", ["AJA","ARS"], "Çok yönlü ve pas tekniği yüksek genç savunmacı."],
+      ["Kasper Dolberg", "DK", ["AJA"], "Sakin bitiriciliğiyle öne çıkan Danimarkalı santrafor."],
+      ["Luka Jović", "RS", ["BEN","RMA","MIL"], "Ceza sahası içi bitiriciliğiyle parlayan Sırp golcü."],
+      ["Brahim Díaz", "MA", ["MCI","RMA","MIL"], "İki ayağını da hızlı kullanan kıvrak 10 numara."],
+      ["Mateo Retegui", "IT", ["INT"], "Savaşçı karakteriyle öne çıkan santrafor."],
+      ["Federico Chiesa", "IT", ["JUV","LIV"], "Süratli ve agresif kanat forvet."],
+      ["Giacomo Bonaventura", "IT", ["MIL"], "Teknik kapasitesi yüksek çalışkan orta saha."],
+      ["Samir Handanović", "SI", ["INT"], "Penaltı kurtarma rekorlarıyla ünlü soğukkanlı kaleci."],
+      ["Marcelo Brozović", "HR", ["INT"], "Bitmeyen koşu mesafesiyle orta sahanın timsahı."],
+      ["Ivan Perišić", "HR", ["DOR","INT","BAY","TOT"], "İki ayağıyla da orta ve gol üreten fiziksel canavar."],
+      ["Dejan Stanković", "RS", ["LAZ","INT"], "Orta sahadan attığı volelerle hafızalara kazınan Sırp efsane."],
+      ["Walter Samuel", "AR", ["ROM","RMA","INT"], "Geçilmez savunmasıyla 'Duvar' lakaplı Arjantinli stoper."],
+      ["Esteban Cambiasso", "AR", ["RMA","INT"], "Oyun zekası ve liderliğiyle üçleme sezonunun kilit ismi."],
+      ["Maicon", "BR", ["INT","MCI","ROM"], "Sağ çizgideki müthiş gücü ve füzeleriyle efsane sağ bek."],
+      ["Adriano", "BR", ["INT","ROM"], "Sol ayağının gücüyle 'İmparator' lakabını alan golcü."],
+      ["Júlio César", "BR", ["INT","BEN"], "Üçleme sezonunun kritik kurtarışlarıyla dev kalecisi."],
+      ["Diego Milito", "AR", ["INT"], "Kritik finallerin soğukkanlı golcüsü."],
+      ["Marco Materazzi", "IT", ["INT"], "Hava toplarında etkili ve saha içi mücadelede sert stoper."],
+      ["Roberto Baggio", "IT", ["JUV","MIL","INT"], "At kuyruklu saçıyla futbol tarihinin en sevilen sanatçılarından."],
+      ["Michel Platini", "FR", ["JUV"], "Üç yıl üst üste Altın Top kazanan frikik ve oyun kurucu efsane."],
+      ["David Trezeguet", "FR", ["JUV"], "Ceza sahasının en tehlikeli tek vuruş golcülerinden."],
+      ["Lilian Thuram", "FR", ["JUV","BAR"], "Hızı ve fizik gücüyle Dünya Kupası kazanan efsane savunmacı."],
+      ["Claudio Marchisio", "IT", ["JUV"], "Zarif oyunuyla 'Küçük Prens' lakaplı altyapı efsanesi."],
+      ["Leonardo Spinazzola", "IT", ["JUV","ROM"], "Avrupa Şampiyonası'nda bindirmeleriyle fırtına estiren bek."],
+      ["Merih Demiral", "TR", ["JUV"], "Sert müdahaleleri ve mücadele ruhuyla tanınan milli stoper."],
+      ["Adrien Rabiot", "FR", ["PSG","JUV"], "Uzun adımları ve gücüyle orta sahada geniş alan kaplayan oyuncu."],
+      ["Khéphren Thuram", "FR", ["JUV"], "Fizik gücü ve driplingleriyle öne çıkan genç Fransız."],
+      ["Rodrigo Bentancur", "UY", ["JUV","TOT"], "Orta sahada dinamizm sağlayan Uruguaylı."],
+      ["Stephan Lichtsteiner", "CH", ["LAZ","JUV"], "Bitmeyen enerjisiyle 'Forrest Gump' lakaplı sağ bek."],
+      ["Mirko Vučinić", "ME", ["ROM","JUV"], "Zarif dokunuşları ve tekniğiyle öne çıkan forvet."],
+      ["Radja Nainggolan", "BE", ["ROM","INT"], "Dövmeleri, hırsı ve uzaktan füzeleriyle 'Ninja' lakaplı orta saha."],
+      ["Kostas Manolas", "GR", ["ROM","NAP"], "Barcelona'ya karşı attığı unutulmaz kafa golüyle hatırlanan stoper."],
+      ["Kevin Strootman", "NL", ["ROM"], "Sakatlık öncesi orta sahanın 'Çamaşır Makinesi' lakaplı lideri."],
+      ["Suso", "ES", ["LIV","MIL","SEV"], "Sol ayağıyla içe kat edip kavisli ortalar açan kanat."],
+      ["Lucas Ocampos", "AR", ["SEV","AJA"], "Savaşçı ruhu ve temposuyla Avrupa Ligi şampiyonu kanat."],
+      ["Nemanja Gudelj", "RS", ["AJA","SEV"], "Uzaktan şutları ve çok yönlü oyunuyla tanınan Sırp."],
+      ["Marcos Acuña", "AR", ["SEV"], "Hırslı oyunu ve sol ayak ortalarıyla Dünya Kupası şampiyonu."],
+      ["Yassine Bounou", "MA", ["ATM","SEV"], "Dünya Kupası ve Avrupa Ligi penaltılarında devleşen kaleci."],
+      ["Gonçalo Guedes", "PT", ["BEN","PSG","VAL","VIL"], "Sürati ve güçlü şutlarıyla tanınan Portekizli kanat."],
+      ["Geoffrey Kondogbia", "FR", ["SEV","INT","VAL","ATM"], "Fizik gücüyle orta sahayı süpüren uzun boylu ön libero."],
+      ["João Miranda", "BR", ["ATM","INT"], "Disiplinli savunma hattının sessiz lideri."],
+      ["Filipe Luís", "BR", ["ATM","CHE"], "Sakin oyun görüşü ve savunma disipliniyle efsane sol bek."],
+      ["Raúl Jiménez", "MX", ["ATM","BEN"], "Hava toplarında etkili ve penaltı ustası Meksikalı golcü."],
+      ["Héctor Herrera", "MX", ["POR","ATM"], "Mücadele gücü yüksek tecrübeli orta saha."],
+      ["Šime Vrsaljko", "HR", ["ATM","INT"], "Çizgideki hırsıyla Dünya Kupası finali oynayan sağ bek."],
+      ["Łukasz Piszczek", "PL", ["DOR"], "Yıllarca sağ bekte yüksek istikrar gösteren Polonyalı."],
+      ["Jakub Błaszczykowski", "PL", ["DOR"], "Sürati ve kulübe bağlılığıyla sevilen kanat."],
+      ["Christian Pulisic", "US", ["DOR","CHE","MIL"], "Hızlı kanat çıkışlarıyla fark yaratan Amerikalı yıldız."],
+      ["Giovanni Reyna", "US", ["DOR"], "Dar alan tekniği yüksek genç Amerikalı orta saha."],
+      ["Gregor Kobel", "CH", ["DOR"], "Çizgi kurtarışlarıyla Bundesliga'nın en iyi kalecilerinden."],
+      ["Julian Brandt", "DE", ["LEV","DOR"], "İki ayağını da iyi kullanan yaratıcı oyun kurucu."],
+      ["Karim Adeyemi", "DE", ["DOR"], "İnanılmaz sprint hızıyla savunmaları yıkan genç kanat."],
+      ["Jamie Gittens", "EN", ["DOR"], "Bire birdeki hızıyla parlayan genç İngiliz yetenek."],
+      ["Salih Özcan", "TR", ["DOR"], "Mücadele gücü ve presiyle tanınan milli orta saha."],
+      ["Emre Mor", "TR", ["DOR","GS"], "Müthiş çabuk bilekleri ve sol ayağıyla bilinen yetenek."],
+      ["Alexander Isak", "SE", ["DOR","NEW"], "Uzun boyu ve zarif vuruşlarıyla parlayan golcü."],
+      ["Tomáš Rosický", "CZ", ["DOR","ARS"], "Müzik gibi futbol oynadığı için 'Küçük Mozart' lakaplı usta."],
+      ["Ciro Immobile", "IT", ["DOR","SEV","LAZ","BJK"], "Ceza sahasının gol makinesi İtalyan santrafor."],
+      ["Sven Bender", "DE", ["DOR","LEV"], "Korkusuz müdahaleleriyle bilinen mücadeleci savunmacı."],
+      ["Lars Bender", "DE", ["LEV"], "Tüm kariyerini liderlikle sürdüren çalışkan Alman kaptan."],
+      ["Kevin Volland", "DE", ["LEV"], "Sert sol ayağı ve pres gücüyle bilinen forvet."],
+      ["Edmond Tapsoba", "BF", ["LEV"], "Geriden soğukkanlı çıkışlarıyla tanınan uzun stoper."],
+      ["Jonathan Tah", "DE", ["LEV"], "Fizik gücü ve hava hakimiyetiyle namağlup şampiyon kaptan."],
+      ["Lucas Alario", "AR", ["LEV"], "Ceza sahası içi tek vuruşlarıyla etkili golcü."],
+      ["Çalhanoğlu", "TR", ["LEV","MIL","INT"], "Duran top ve frikik ustası Türk yıldız."],
+      ["Arda Turan", "TR", ["GS","ATM","BAR","IBF"], "İki büyük İspanyol devinde oynayıp kupa kazanan lider."]
+    ];
+
+    function normalizeText(str) {
+      return (str || "").toLowerCase()
+        .replace(/ı/g, "i").replace(/İ/g, "i")
+        .replace(/ş/g, "s").replace(/ğ/g, "g")
+        .replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c")
+        .replace(/ø/g, "o").replace(/ß/g, "ss").replace(/ł/g, "l")
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9\s]/g, "").replace(/\s+/g, " ").trim();
+    }
+
+    // Veri tabanını tekilleştir & birleştir
+    var playerMap = new Map();
+    for (var i = 0; i < RAW_PLAYERS.length; i++) {
+      var row = RAW_PLAYERS[i];
+      var pName = row[0], pCountry = row[1], pClubs = row[2], pHint = row[3];
+      if (!COUNTRIES[pCountry]) continue;
+      var validClubs = [];
+      for (var j = 0; j < pClubs.length; j++) {
+        if (CLUBS[pClubs[j]] && validClubs.indexOf(pClubs[j]) === -1) validClubs.push(pClubs[j]);
+      }
+      if (!validClubs.length) continue;
+      var key = normalizeText(pName) + "_" + pCountry;
+      if (!playerMap.has(key)) {
+        playerMap.set(key, {
+          id: playerMap.size,
+          name: pName,
+          norm: normalizeText(pName),
+          country: pCountry,
+          clubs: validClubs,
+          hint: pHint
+        });
+      } else {
+        var existing = playerMap.get(key);
+        for (var k = 0; k < validClubs.length; k++) {
+          if (existing.clubs.indexOf(validClubs[k]) === -1) existing.clubs.push(validClubs[k]);
+        }
+      }
+    }
+
+    var PLAYERS = Array.from(playerMap.values());
+
+    // Otomatik doğrulanan KULÜP × ÜLKE çiftleri
+    var pairMap = new Map();
+    PLAYERS.forEach(function (pl) {
+      pl.clubs.forEach(function (c) {
+        var k = c + "_" + pl.country;
+        if (!pairMap.has(k)) pairMap.set(k, { key: k, type: "club_country", club: c, country: pl.country, players: [] });
+        pairMap.get(k).players.push(pl);
+      });
+    });
+    var ALL_PAIRS = Array.from(pairMap.values());
+    var COUNTRY_CODES = Object.keys(COUNTRIES).filter(function (cc) {
+      return ALL_PAIRS.some(function (p) { return p.country === cc; });
+    });
+
+    // Otomatik doğrulanan KULÜP × KULÜP çiftleri
+    var clubPairMap = new Map();
+    PLAYERS.forEach(function (pl) {
+      if (pl.clubs.length < 2) return;
+      for (var a = 0; a < pl.clubs.length; a++) {
+        for (var b = a + 1; b < pl.clubs.length; b++) {
+          var pair = [pl.clubs[a], pl.clubs[b]].sort();
+          var k = pair[0] + "_" + pair[1];
+          if (!clubPairMap.has(k)) {
+            clubPairMap.set(k, { key: k, type: "club_club", club1: pair[0], club2: pair[1], players: [] });
+          }
+          clubPairMap.get(k).players.push(pl);
+        }
+      }
+    });
+    var ALL_CLUB_PAIRS = Array.from(clubPairMap.values());
+
+    // ==================== 4. WEB AUDIO API SES MOTORU ====================
+    var SFX = {
+      ctx: null, muted: false,
+      init: function () {
+        try {
+          if (!this.ctx) {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(function () {});
+        } catch (e) {}
+      },
+      tone: function (freq, dur, type, vol, delay) {
+        try {
+          if (this.muted || !this.ctx) return;
+          type = type || "sine"; vol = vol || 0.12; delay = delay || 0;
+          var t = this.ctx.currentTime + delay;
+          var o = this.ctx.createOscillator(), g = this.ctx.createGain();
+          o.type = type; o.frequency.setValueAtTime(freq, t);
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          o.connect(g); g.connect(this.ctx.destination);
+          o.start(t); o.stop(t + dur + 0.02);
+        } catch (e) {}
+      },
+      click: function () { this.tone(540, 0.04, "triangle", 0.08); },
+      countdown: function (n) { this.tone(n === 1 ? 820 : 500, 0.14, "triangle", 0.1); },
+      whistle: function () {
+        try {
+          if (this.muted || !this.ctx) return;
+          var t = this.ctx.currentTime;
+          var o1 = this.ctx.createOscillator(), lfo = this.ctx.createOscillator();
+          var lfoG = this.ctx.createGain(), g = this.ctx.createGain();
+          o1.type = "sine"; o1.frequency.setValueAtTime(2600, t);
+          lfo.frequency.setValueAtTime(26, t); lfoG.gain.setValueAtTime(50, t);
+          lfo.connect(lfoG); lfoG.connect(o1.frequency);
+          g.gain.setValueAtTime(0.001, t); g.gain.exponentialRampToValueAtTime(0.09, t + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+          o1.connect(g); g.connect(this.ctx.destination);
+          o1.start(t); lfo.start(t); o1.stop(t + 0.34); lfo.stop(t + 0.34);
+        } catch (e) {}
+      },
+      correct: function () {
+        this.tone(523.25, 0.14, "triangle", 0.12, 0);
+        this.tone(659.25, 0.16, "triangle", 0.12, 0.08);
+        this.tone(783.99, 0.25, "triangle", 0.14, 0.16);
+      },
+      wrong: function () {
+        this.tone(180, 0.22, "sawtooth", 0.09, 0);
+        this.tone(140, 0.28, "sawtooth", 0.09, 0.12);
+      },
+      buzz: function () { this.tone(680, 0.12, "triangle", 0.12); },
+      tick: function () { this.tone(980, 0.03, "sine", 0.06); },
+      fanfare: function () {
+        var self = this;
+        [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { self.tone(f, 0.22, "triangle", 0.13, i * 0.1); });
+      }
+    };
+
+    // ==================== 5. KAYIT & KONFETİ ====================
+    var STORE_KEY = "kesisim90_v36_stats";
+    var stats = { bestScore: 0, bestStreak: 0, totalCorrect: 0, p1Wins: 0, p2Wins: 0 };
+    try {
+      var saved = JSON.parse(localStorage.getItem(STORE_KEY));
+      if (saved && typeof saved === "object") Object.assign(stats, saved);
+    } catch (e) {}
+
+    function saveStats() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(stats)); } catch (e) {}
+      var a = document.getElementById("stat-best-score");
+      var b = document.getElementById("stat-best-streak");
+      var c = document.getElementById("stat-total-correct");
+      if (a) a.textContent = stats.bestScore;
+      if (b) b.textContent = stats.bestStreak;
+      if (c) c.textContent = stats.totalCorrect;
+    }
+
+    var cCanvas = document.getElementById("confetti-canvas");
+    var cCtx = cCanvas ? cCanvas.getContext("2d") : null;
+    var particles = [], cRaf = null;
+    function fireConfetti(n) {
+      if (!cCanvas || !cCtx) return;
+      n = n || 44;
+      cCanvas.width = window.innerWidth || 400;
+      cCanvas.height = window.innerHeight || 700;
+      var cols = ["#C46A3B", "#FFFFFF", "#0E4D5B", "#72C298"];
+      for (var i = 0; i < n; i++) {
+        particles.push({
+          x: cCanvas.width * 0.5 + (Math.random() - 0.5) * 160,
+          y: cCanvas.height * 0.38,
+          vx: (Math.random() - 0.5) * 9,
+          vy: -Math.random() * 8 - 2,
+          s: Math.random() * 6 + 4,
+          c: cols[i % cols.length],
+          r: Math.random() * 360, vr: (Math.random() - 0.5) * 12, life: 1
+        });
+      }
+      if (!cRaf) loopConfetti();
+    }
+    function loopConfetti() {
+      cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+      particles = particles.filter(function (p) { return p.life > 0.02; });
+      particles.forEach(function (p) {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.25; p.r += p.vr; p.life -= 0.016;
+        cCtx.save(); cCtx.globalAlpha = Math.max(0, p.life);
+        cCtx.translate(p.x, p.y); cCtx.rotate(p.r * Math.PI / 180);
+        cCtx.fillStyle = p.c; cCtx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.65);
+        cCtx.restore();
+      });
+      cRaf = particles.length ? requestAnimationFrame(loopConfetti) : null;
+    }
+
+    // ==================== 6. AYARLAR & YARDIMCILAR ====================
+    var soloCfg = { matchType: "club_club", mode: "mcq", time: 12, pool: "ALL" };
+    var p2Cfg   = { matchType: "club_club", mode: "verbal", time: 12, target: 3, pool: "ALL" };
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(function (s) { s.classList.remove("active"); });
+      var target = document.getElementById(id);
+      if (target) target.classList.add("active");
+      document.body.classList.toggle("mode-2p-active", id === "screen-2p");
+    }
+
+    function getFilteredPairs(matchType, pool) {
+      if (matchType === "club_club") {
+        if (pool === "TR") return ALL_CLUB_PAIRS.filter(function (p) { return CLUBS[p.club1].league === "TR" || CLUBS[p.club2].league === "TR"; });
+        if (pool === "EU") return ALL_CLUB_PAIRS.filter(function (p) { return CLUBS[p.club1].league === "EU" && CLUBS[p.club2].league === "EU"; });
+        return ALL_CLUB_PAIRS;
+      } else {
+        if (pool === "TR") return ALL_PAIRS.filter(function (p) { return CLUBS[p.club].league === "TR"; });
+        if (pool === "EU") return ALL_PAIRS.filter(function (p) { return CLUBS[p.club].league === "EU"; });
+        return ALL_PAIRS;
+      }
+    }
+
+    function updateSoloPoolInfo() {
+      var pairs = getFilteredPairs(soloCfg.matchType, soloCfg.pool);
+      var lbl = soloCfg.matchType === "club_club" ? "kulüp × kulüp kesişimi" : "kulüp × ülke kesişimi";
+      document.getElementById("solo-pool-count").textContent = PLAYERS.length + " doğrulanmış futbolcu • " + pairs.length + " " + lbl;
+    }
+
+    var cdTimers = [];
+    function clearCountdown() {
+      cdTimers.forEach(function (t) { clearTimeout(t); }); cdTimers = [];
+      document.getElementById("countdown-overlay").classList.remove("active");
+    }
+    function runCountdown(sub, cb) {
+      clearCountdown();
+      var ov = document.getElementById("countdown-overlay");
+      var num = document.getElementById("countdown-number");
+      document.getElementById("countdown-sub").textContent = sub || "";
+      ov.classList.add("active");
+      var steps = ["3", "2", "1", "BAŞLA!"];
+      steps.forEach(function (st, i) {
+        cdTimers.push(setTimeout(function () {
+          num.textContent = st;
+          num.style.fontSize = i === 3 ? "64px" : "108px";
+          num.style.color = i === 3 ? "#C46A3B" : "#FFFFFF";
+          num.classList.remove("pop-in"); void num.offsetWidth; num.classList.add("pop-in");
+          if (i < 3) SFX.countdown(3 - i); else SFX.whistle();
+        }, i * 540));
+      });
+      cdTimers.push(setTimeout(function () { ov.classList.remove("active"); if (cb) cb(); }, steps.length * 540 + 160));
+    }
+
+    function pairLabel(p) {
+      if (p.type === "club_club") return CLUBS[p.club1].name + " × " + CLUBS[p.club2].name;
+      return CLUBS[p.club].name + " × " + COUNTRIES[p.country];
+    }
+
+    function playerMatchesPair(pl, pair) {
+      if (pair.type === "club_club") return pl.clubs.indexOf(pair.club1) !== -1 && pl.clubs.indexOf(pair.club2) !== -1;
+      return pl.clubs.indexOf(pair.club) !== -1 && pl.country === pair.country;
+    }
+
+    function buildMcqOptions(pair) {
+      var correct = pair.players[Math.floor(Math.random() * pair.players.length)];
+      var sh = function (a) { return a.slice().sort(function () { return Math.random() - 0.5; }); };
+      var near;
+      if (pair.type === "club_club") {
+        near = PLAYERS.filter(function (p) {
+          return (p.clubs.indexOf(pair.club1) !== -1) !== (p.clubs.indexOf(pair.club2) !== -1);
+        });
+      } else {
+        near = PLAYERS.filter(function (p) {
+          return (p.clubs.indexOf(pair.club) !== -1 && p.country !== pair.country) ||
+                 (p.country === pair.country && p.clubs.indexOf(pair.club) === -1);
+        });
+      }
+      var others = PLAYERS.filter(function (p) { return !playerMatchesPair(p, pair); });
+      var cand = sh(near).slice(0, 6).concat(sh(others).slice(0, 6));
+      var seen = new Set([correct.id]), dist = [];
+      for (var i = 0; i < cand.length && dist.length < 3; i++) {
+        if (!seen.has(cand[i].id) && !playerMatchesPair(cand[i], pair)) {
+          seen.add(cand[i].id); dist.push(cand[i]);
+        }
+      }
+      return { opts: sh([correct].concat(dist)), correct: correct };
+    }
+
+    // ==================== 7. TEK KİŞİLİK (SOLO) ====================
+    var solo = {
+      lives: 3, score: 0, streak: 0, maxStreak: 0, correctCount: 0, totalPlayed: 0, round: 0,
+      hintsLeft: 2, passesLeft: 1, recentKeys: [], history: [], currentPair: null,
+      mcqCorrectId: null, hintTarget: null, locked: false, timerId: null, timeLeft: 0, lastSec: -1
+    };
+
+    function clearSoloTimer() { if (solo.timerId) { clearInterval(solo.timerId); solo.timerId = null; } }
+
+    function startSoloGame() {
+      clearSoloTimer();
+      Object.assign(solo, {
+        lives: 3, score: 0, streak: 0, maxStreak: 0, correctCount: 0, totalPlayed: 0, round: 0,
+        hintsLeft: 2, passesLeft: 1, recentKeys: [], history: [], locked: false
+      });
+      showScreen("screen-solo");
+      updateSoloHud();
+      runCountdown(soloCfg.matchType === "club_club" ? "KULÜP × KULÜP" : "KULÜP × ÜLKE", function () { nextSoloRound(); });
+    }
+
+    function updateSoloHud() {
+      document.getElementById("solo-score-badge").textContent = solo.score + " Puan";
+      var mult = solo.streak >= 6 ? 3 : (solo.streak >= 3 ? 2 : 1);
+      document.getElementById("solo-streak-badge").textContent = "x" + mult;
+      var hearts = "";
+      for (var i = 0; i < 3; i++) hearts += i < solo.lives ? ICONS.heartFull : ICONS.heartEmpty;
+      document.getElementById("solo-lives-wrap").innerHTML = hearts;
+      document.getElementById("btn-solo-hint").innerHTML = ICONS.bulb + " İPUCU (" + solo.hintsLeft + ")";
+      document.getElementById("btn-solo-pass").innerHTML = ICONS.skip + " PAS (" + solo.passesLeft + ")";
+      document.getElementById("btn-solo-hint").disabled = solo.hintsLeft <= 0 || solo.locked;
+      document.getElementById("btn-solo-pass").disabled = solo.passesLeft <= 0 || solo.locked;
+    }
+
+    function nextSoloRound() {
+      clearSoloTimer();
+      solo.round++; solo.locked = false;
+      var pairs = getFilteredPairs(soloCfg.matchType, soloCfg.pool);
+      var cands = pairs.filter(function (p) { return solo.recentKeys.indexOf(p.key) === -1; });
+      if (!cands.length) { solo.recentKeys = []; cands = pairs; }
+      solo.currentPair = cands[Math.floor(Math.random() * cands.length)];
+      solo.recentKeys.push(solo.currentPair.key);
+      if (solo.recentKeys.length > 35) solo.recentKeys.shift();
+
+      document.getElementById("solo-round-label").textContent = "TUR " + solo.round;
+      document.getElementById("solo-hint-box").classList.add("hidden");
+      document.getElementById("solo-feedback").classList.add("hidden");
+
+      if (solo.currentPair.type === "club_club") {
+        var cl1 = CLUBS[solo.currentPair.club1], cl2 = CLUBS[solo.currentPair.club2];
+        document.getElementById("solo-left-card").innerHTML =
+          shieldSVG(cl1, 56) +
+          '<div style="font-size:14px; font-weight:700; margin-top:8px; color:var(--petrol);">' + cl1.name + '</div>' +
+          '<div style="font-size:10px; font-weight:600; color:var(--muted); margin-top:2px;">KULÜP 1</div>';
+        document.getElementById("solo-right-card").innerHTML =
+          shieldSVG(cl2, 56) +
+          '<div style="font-size:14px; font-weight:700; margin-top:8px; color:var(--petrol);">' + cl2.name + '</div>' +
+          '<div style="font-size:10px; font-weight:600; color:var(--muted); margin-top:2px;">KULÜP 2</div>';
+      } else {
+        var cl = CLUBS[solo.currentPair.club], cCode = solo.currentPair.country;
+        document.getElementById("solo-left-card").innerHTML =
+          shieldSVG(cl, 56) +
+          '<div style="font-size:14px; font-weight:700; margin-top:8px; color:var(--petrol);">' + cl.name + '</div>' +
+          '<div style="font-size:10px; font-weight:600; color:var(--muted); margin-top:2px;">KULÜP</div>';
+        document.getElementById("solo-right-card").innerHTML =
+          flagSVG(cCode, 56, 38) +
+          '<div style="font-size:14px; font-weight:700; margin-top:10px; color:var(--petrol);">' + COUNTRIES[cCode] + '</div>' +
+          '<div style="font-size:10px; font-weight:600; color:var(--muted); margin-top:2px;">ÜLKE</div>';
+      }
+
+      var mcqEl = document.getElementById("solo-mcq-area");
+      var typeEl = document.getElementById("solo-type-area");
+      if (soloCfg.mode === "mcq") {
+        mcqEl.classList.remove("hidden"); typeEl.classList.add("hidden");
+        var res = buildMcqOptions(solo.currentPair);
+        solo.mcqCorrectId = res.correct.id;
+        solo.hintTarget = res.correct;
+        var letters = ["A", "B", "C", "D"];
+        mcqEl.innerHTML = res.opts.map(function (pl, i) {
+          return '<button class="opt-btn" data-pid="' + pl.id + '"><span class="opt-letter">' + letters[i] + '</span><span>' + pl.name + '</span></button>';
+        }).join("");
+        mcqEl.querySelectorAll(".opt-btn").forEach(function (b) {
+          b.addEventListener("click", function () {
+            if (solo.locked) return;
+            SFX.click();
+            finishSolo(Number(b.dataset.pid) === solo.mcqCorrectId, b);
+          });
+        });
+      } else {
+        mcqEl.classList.add("hidden"); typeEl.classList.remove("hidden");
+        solo.hintTarget = solo.currentPair.players[0];
+        var inp = document.getElementById("solo-type-input");
+        inp.value = ""; document.getElementById("solo-ac-list").innerHTML = "";
+        setTimeout(function () { inp.focus(); }, 120);
+      }
+
+      updateSoloHud();
+      startSoloTimer();
+    }
+
+    function startSoloTimer() {
+      var track = document.getElementById("solo-timer-track");
+      var fill = document.getElementById("solo-timer-fill");
+      var txt = document.getElementById("solo-time-text");
+      fill.classList.remove("timer-urgent");
+      if (soloCfg.time === 0) {
+        track.classList.add("hidden");
+        txt.textContent = "SÜRESİZ";
+        return;
+      }
+      track.classList.remove("hidden");
+      var total = soloCfg.time;
+      solo.timeLeft = total; solo.lastSec = Math.ceil(total);
+      fill.style.width = "100%";
+      txt.textContent = total.toFixed(1) + " sn";
+
+      solo.timerId = setInterval(function () {
+        if (solo.locked) return;
+        solo.timeLeft = Math.max(0, solo.timeLeft - 0.1);
+        fill.style.width = ((solo.timeLeft / total) * 100) + "%";
+        txt.textContent = solo.timeLeft.toFixed(1) + " sn";
+        if (solo.timeLeft <= 3) {
+          fill.classList.add("timer-urgent");
+          var s = Math.ceil(solo.timeLeft);
+          if (s !== solo.lastSec && s > 0) { solo.lastSec = s; SFX.tick(); }
+        }
+        if (solo.timeLeft <= 0) finishSolo(false, null, true);
+      }, 100);
+    }
+
+    function finishSolo(isOk, clickedBtn, isTimeout) {
+      if (solo.locked) return;
+      solo.locked = true; solo.totalPlayed++; clearSoloTimer();
+
+      if (soloCfg.mode === "mcq") {
+        document.querySelectorAll("#solo-mcq-area .opt-btn").forEach(function (b) {
+          b.disabled = true;
+          if (Number(b.dataset.pid) === solo.mcqCorrectId) b.classList.add("correct");
+        });
+        if (!isOk && clickedBtn) clickedBtn.classList.add("wrong");
+      }
+
+      var validNames = solo.currentPair.players.map(function (p) { return p.name; });
+      solo.history.unshift({ ok: isOk, label: pairLabel(solo.currentPair), ans: validNames[0] });
+
+      var fb = document.getElementById("solo-feedback");
+      var title = document.getElementById("solo-feedback-title");
+      var desc = document.getElementById("solo-feedback-desc");
+      var next = document.getElementById("btn-solo-next");
+
+      if (isOk) {
+        solo.correctCount++; solo.streak++;
+        if (solo.streak > solo.maxStreak) solo.maxStreak = solo.streak;
+        var mult = solo.streak >= 6 ? 3 : (solo.streak >= 3 ? 2 : 1);
+        solo.score += mult;
+        stats.totalCorrect++;
+        if (solo.streak > stats.bestStreak) stats.bestStreak = solo.streak;
+        SFX.correct(); fireConfetti(34);
+        title.style.color = "var(--ok)";
+        title.textContent = "Doğru! +" + mult + " Puan";
+        desc.textContent = "Eşleşenler: " + validNames.slice(0, 6).join(", ");
+        next.textContent = "SONRAKİ TUR";
+      } else {
+        solo.lives--; solo.streak = 0;
+        SFX.wrong();
+        var sh = document.getElementById("app-shell");
+        sh.classList.remove("shake"); void sh.offsetWidth; sh.classList.add("shake");
+        title.style.color = "var(--bad)";
+        title.textContent = isTimeout ? "Süre Doldu" : "Yanlış Cevap";
+        desc.textContent = "Doğru cevap: " + validNames.slice(0, 6).join(", ");
+        next.textContent = solo.lives > 0 ? "SONRAKİ TUR" : "SONUCU GÖR";
+      }
+      fb.classList.remove("hidden");
+      updateSoloHud();
+    }
+
+    function showSoloOver() {
+      var rec = solo.score > stats.bestScore;
+      if (rec) stats.bestScore = solo.score;
+      saveStats(); SFX.fanfare();
+      if (solo.score > 0) fireConfetti(60);
+      document.getElementById("over-score").textContent = solo.score;
+      document.getElementById("over-streak").textContent = solo.maxStreak;
+      document.getElementById("over-correct").textContent = solo.correctCount + "/" + solo.totalPlayed;
+      document.getElementById("over-new-record").classList.toggle("hidden", !rec || solo.score === 0);
+      document.getElementById("over-history").innerHTML = solo.history.map(function (h) {
+        return '<div class="card-soft" style="padding:8px 10px; display:flex; justify-content:space-between; align-items:center; gap:8px;">'
+          + '<div style="min-width:0;">'
+          + '<div style="font-size:12px; font-weight:700; color:var(--petrol); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + h.label + '</div>'
+          + '<div style="font-size:11px; color:var(--muted);">' + h.ans + '</div></div>'
+          + '<span style="font-size:11px; font-weight:700; color:' + (h.ok ? "var(--ok)" : "var(--bad)") + ';">' + (h.ok ? "DOĞRU" : "YANLIŞ") + '</span></div>';
+      }).join("");
+      showScreen("screen-solo-over");
+    }
+
+    // ==================== 8. 2 KİŞİLİK BÖLÜNMÜŞ EKRAN ====================
+    var p2 = {
+      score: { p1: 0, p2: 0 }, round: 1, phase: "pick",
+      picks: { p1: null, p2: null }, cooldown: { club: {}, country: {} },
+      activePair: null, buzzer: null, stealUsed: false, mcq: null,
+      timerId: null, timeLeft: 0, winner: null, showAns: false, varMsg: ""
+    };
+
+    function clear2PTimer() { if (p2.timerId) { clearInterval(p2.timerId); p2.timerId = null; } }
+    function roles2P() {
+      if (p2Cfg.matchType === "club_club") return { p1: "club", p2: "club" };
+      return p2.round % 2 === 1 ? { p1: "club", p2: "country" } : { p1: "country", p2: "club" };
+    }
+
+    function start2PGame() {
+      clear2PTimer();
+      p2.score = { p1: 0, p2: 0 }; p2.round = 1;
+      p2.cooldown = { club: {}, country: {} }; p2.winner = null;
+      showScreen("screen-2p");
+      start2PRound();
+    }
+
+    function start2PRound() {
+      clear2PTimer();
+      Object.assign(p2, { phase: "pick", picks: { p1: null, p2: null }, activePair: null, buzzer: null, stealUsed: false, mcq: null, showAns: false, varMsg: "" });
+      render2P();
+    }
+
+    function render2P() {
+      document.getElementById("p2-strip-score").textContent = p2.score.p1 + " - " + p2.score.p2;
+      document.getElementById("p2-strip-round").textContent = "T" + p2.round;
+      render2PZone("p1"); render2PZone("p2");
+    }
+
+    function render2PZone(pl) {
+      var z = document.getElementById(pl + "-zone");
+      var role = roles2P()[pl];
+      var name = pl === "p1" ? "OYUNCU 1" : "OYUNCU 2";
+
+      if (p2.phase === "pick") {
+        if (p2.picks[pl]) {
+          z.innerHTML = '<div style="flex:1; display:flex; align-items:center; justify-content:center;">'
+            + '<div class="card" style="padding:18px 28px; display:flex; flex-direction:column; align-items:center; gap:6px; color:var(--ok);">'
+            + ICONS.check + '<div style="font-size:18px; font-weight:700;">HAZIR</div>'
+            + '<div style="font-size:12px; color:var(--muted);">Rakip seçiyor...</div></div></div>';
+          return;
+        }
+        var availClubs = Object.values(CLUBS).filter(function (c) { return p2Cfg.pool === "ALL" || c.league === p2Cfg.pool; });
+        var tiles = role === "club"
+          ? availClubs.map(function (c) {
+              var lk = p2.cooldown.club[c.code] || 0;
+              return '<button class="pick-tile ' + (lk ? "locked" : "") + '" ' + (lk ? "disabled" : "") + ' data-pick="' + c.code + '">'
+                + (lk ? '<span class="lock-badge">' + ICONS.lock + lk + '</span>' : '')
+                + shieldSVG(c, 28) + '<span>' + c.code + '</span></button>';
+            }).join("")
+          : COUNTRY_CODES.map(function (code) {
+              var lk = p2.cooldown.country[code] || 0;
+              return '<button class="pick-tile ' + (lk ? "locked" : "") + '" ' + (lk ? "disabled" : "") + ' data-pick="' + code + '">'
+                + (lk ? '<span class="lock-badge">' + ICONS.lock + lk + '</span>' : '')
+                + flagSVG(code, 30, 20)
+                + '<span style="font-size:9.5px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + COUNTRIES[code] + '</span></button>';
+            }).join("");
+        z.innerHTML = '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">'
+          + '<span class="hud-text" style="font-size:13px; font-weight:800;">' + name + ' (' + p2.score[pl] + ')</span>'
+          + '<span class="badge">' + (role === "club" ? ICONS.shield + " KULÜP SEÇ" : ICONS.flag + " ÜLKE SEÇ") + '</span></div>'
+          + '<div class="pick-grid ' + (role === "country" ? "countries" : "") + '">' + tiles + '</div>';
+        z.querySelectorAll(".pick-tile:not(:disabled)").forEach(function (b) {
+          b.addEventListener("click", function () { SFX.click(); p2.picks[pl] = b.dataset.pick; check2PPicks(); });
+        });
+        return;
+      }
+
+      if (p2.phase === "var") {
+        z.innerHTML = '<div class="card" style="flex:1; padding:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center;">'
+          + '<div style="font-size:17px; font-weight:800; color:var(--copper);">VAR KONTROLÜ</div>'
+          + '<div style="font-size:12px; color:var(--muted);">' + (p2.varMsg || "Bu ikilide ortak oyuncu bulunamadı.") + '</div>'
+          + '<button class="btn-copper p2-retry" style="min-height:42px; padding:0 24px; font-size:13px;">YENİ TUR</button></div>';
+        z.querySelector(".p2-retry").addEventListener("click", function () { SFX.click(); start2PRound(); });
+        return;
+      }
+
+      if (p2.phase === "buzz" || p2.phase === "buzz_wait") {
+        var leftBadge = p2.activePair.type === "club_club"
+          ? shieldSVG(CLUBS[p2.activePair.club1], 18) + " " + CLUBS[p2.activePair.club1].name
+          : shieldSVG(CLUBS[p2.activePair.club], 18) + " " + CLUBS[p2.activePair.club].name;
+        var rightBadge = p2.activePair.type === "club_club"
+          ? shieldSVG(CLUBS[p2.activePair.club2], 18) + " " + CLUBS[p2.activePair.club2].name
+          : flagSVG(p2.activePair.country, 20, 14) + " " + COUNTRIES[p2.activePair.country];
+        z.innerHTML = '<div style="display:flex; align-items:center; justify-content:center; gap:6px; margin-bottom:8px; flex-wrap:wrap;">'
+          + '<span class="badge">' + leftBadge + '</span><span class="hud-text" style="font-weight:800;">×</span>'
+          + '<span class="badge">' + rightBadge + '</span></div>'
+          + '<button class="buzzer-btn" ' + (p2.phase !== "buzz" ? "disabled" : "") + '><span>BAS!</span><span style="font-size:12px; font-weight:600; opacity:0.9;">' + name + '</span></button>';
+        var bz = z.querySelector(".buzzer-btn");
+        if (bz && p2.phase === "buzz") bz.addEventListener("click", function () { on2PBuzz(pl); });
+        return;
+      }
+
+      if (p2.phase === "answer") {
+        var shortLbl = p2.activePair.type === "club_club"
+          ? p2.activePair.club1 + " × " + p2.activePair.club2
+          : p2.activePair.club + " × " + COUNTRIES[p2.activePair.country];
+        if (p2.buzzer !== pl) {
+          z.innerHTML = '<div class="card" style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; text-align:center;">'
+            + '<span class="badge">' + shortLbl + '</span>'
+            + '<div style="font-size:18px; font-weight:700; color:var(--petrol);">Rakip Cevaplıyor</div>'
+            + '<div style="font-size:12px; color:var(--muted);">Bilemezse hak sana geçer</div></div>';
+          return;
+        }
+        var tLabel = p2Cfg.time === 0 ? "SÜRESİZ" : p2.timeLeft.toFixed(1) + " sn";
+        if (p2Cfg.mode === "mcq") {
+          z.innerHTML = '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">'
+            + '<span class="badge">' + shortLbl + '</span>'
+            + '<span class="badge badge-copper p2-tt">' + tLabel + '</span></div>'
+            + '<div class="p-opt-grid">' + p2.mcq.opts.map(function (o) { return '<button class="p-opt-btn" data-pid="' + o.id + '">' + o.name + '</button>'; }).join("") + '</div>';
+          z.querySelectorAll(".p-opt-btn").forEach(function (b) {
+            b.addEventListener("click", function () {
+              clear2PTimer();
+              if (Number(b.dataset.pid) === p2.mcq.correct.id) award2P(pl); else wrong2P(pl);
+            });
+          });
+        } else {
+          var ansList = p2.activePair.players.map(function (x) { return x.name; }).join(", ");
+          z.innerHTML = '<div class="card" style="flex:1; padding:12px; display:flex; flex-direction:column; gap:6px;">'
+            + '<div style="display:flex; justify-content:space-between; align-items:center;">'
+            + '<span style="font-size:13px; font-weight:700; color:var(--petrol);">' + name + '</span>'
+            + '<span class="badge badge-copper p2-tt">' + tLabel + '</span></div>'
+            + (p2.showAns ? '<div class="card-soft" style="padding:7px 9px; font-size:12px; color:var(--petrol); max-height:60px; overflow-y:auto;">' + ansList + '</div>' : '<button class="btn-white p2-show" style="width:100%; min-height:38px;">VAR KONTROLÜ</button>')
+            + '<div style="display:flex; gap:8px; margin-top:auto;">'
+            + '<button class="btn-copper p2-ok" style="flex:1; min-height:44px; background:var(--ok);">DOĞRU</button>'
+            + '<button class="btn-white p2-no" style="flex:1; min-height:44px; color:var(--bad);">YANLIŞ</button></div></div>';
+          var shBtn = z.querySelector(".p2-show");
+          if (shBtn) shBtn.addEventListener("click", function () { SFX.click(); p2.showAns = true; render2P(); });
+          z.querySelector(".p2-ok").addEventListener("click", function () { award2P(pl); });
+          z.querySelector(".p2-no").addEventListener("click", function () { wrong2P(pl); });
+        }
+        return;
+      }
+
+      if (p2.phase === "reveal") {
+        var names = p2.activePair.players.slice(0, 6).map(function (x) { return x.name; }).join(", ");
+        var winTxt = p2.winner === pl ? "Puan Senin (+1)" : (p2.winner ? "Rakip Aldı" : "Puan Yok");
+        var col = p2.winner === pl ? "var(--ok)" : (p2.winner ? "var(--bad)" : "var(--copper)");
+        z.innerHTML = '<div class="card" style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; text-align:center; padding:12px;">'
+          + '<div style="font-size:20px; font-weight:800; color:' + col + ';">' + winTxt + '</div>'
+          + '<div style="font-size:12px; color:var(--muted);">Cevap: ' + names + '</div>'
+          + '<button class="btn-copper p2-nxt" style="min-height:44px; padding:0 22px; margin-top:4px;">SONRAKİ TUR</button></div>';
+        z.querySelector(".p2-nxt").addEventListener("click", function () { SFX.click(); if (p2.phase === "reveal") { p2.round++; start2PRound(); } });
+        return;
+      }
+
+      if (p2.phase === "over") {
+        var won = p2.winner === pl;
+        z.innerHTML = '<div class="card" style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center; padding:14px;">'
+          + '<div style="font-size:24px; font-weight:800; color:' + (won ? "var(--copper)" : "var(--muted)") + ';">' + (won ? "TEBRİKLER!" : "KAYBETTİN") + '</div>'
+          + '<div style="font-size:14px; font-weight:700; color:var(--petrol);">Skor: ' + p2.score.p1 + ' - ' + p2.score.p2 + '</div>'
+          + '<div style="display:flex; gap:8px; width:100%; max-width:260px;">'
+          + '<button class="btn-copper p2-rm" style="flex:1; min-height:44px; font-size:13px;">TEKRAR OYNA</button>'
+          + '<button class="btn-white p2-mn" style="flex:1; min-height:44px; font-size:13px;">ANA MENÜ</button></div></div>';
+        z.querySelector(".p2-rm").addEventListener("click", function () { SFX.click(); start2PGame(); });
+        z.querySelector(".p2-mn").addEventListener("click", function () { SFX.click(); clear2PTimer(); showScreen("screen-home"); });
+      }
+    }
+
+    function check2PPicks() {
+      if (!p2.picks.p1 || !p2.picks.p2) { render2P(); return; }
+      var found;
+      if (p2Cfg.matchType === "club_club") {
+        if (p2.picks.p1 === p2.picks.p2) {
+          SFX.wrong(); p2.varMsg = "İki oyuncu da aynı kulübü seçti!"; p2.phase = "var"; render2P(); return;
+        }
+        var sorted = [p2.picks.p1, p2.picks.p2].sort();
+        found = clubPairMap.get(sorted[0] + "_" + sorted[1]);
+        if (!found) { SFX.wrong(); p2.varMsg = "Bu iki kulüpte ortak oyuncu yok!"; p2.phase = "var"; render2P(); return; }
+        tickCooldowns();
+        p2.cooldown.club[sorted[0]] = 2; p2.cooldown.club[sorted[1]] = 2;
+      } else {
+        var r = roles2P();
+        var club = r.p1 === "club" ? p2.picks.p1 : p2.picks.p2;
+        var co = r.p1 === "country" ? p2.picks.p1 : p2.picks.p2;
+        found = pairMap.get(club + "_" + co);
+        if (!found) { SFX.wrong(); p2.varMsg = "Bu kulüp ve ülkede ortak oyuncu yok!"; p2.phase = "var"; render2P(); return; }
+        tickCooldowns();
+        p2.cooldown.club[club] = 2; p2.cooldown.country[co] = 2;
+      }
+      p2.activePair = found; p2.phase = "buzz_wait"; render2P();
+      runCountdown(pairLabel(found), function () { p2.phase = "buzz"; render2P(); });
+    }
+
+    function tickCooldowns() {
+      ["club", "country"].forEach(function (t) {
+        Object.keys(p2.cooldown[t]).forEach(function (k) {
+          p2.cooldown[t][k]--; if (p2.cooldown[t][k] <= 0) delete p2.cooldown[t][k];
+        });
+      });
+    }
+
+    function on2PBuzz(pl) {
+      if (p2.phase !== "buzz") return;
+      SFX.buzz(); p2.buzzer = pl; p2.phase = "answer";
+      if (p2Cfg.mode === "mcq") p2.mcq = buildMcqOptions(p2.activePair);
+      start2PTimer(); render2P();
+    }
+
+    function start2PTimer() {
+      clear2PTimer();
+      if (p2Cfg.time === 0) return;
+      p2.timeLeft = p2Cfg.time;
+      p2.timerId = setInterval(function () {
+        if (p2.phase !== "answer") { clear2PTimer(); return; }
+        p2.timeLeft = Math.max(0, p2.timeLeft - 0.1);
+        document.querySelectorAll(".p2-tt").forEach(function (el) { el.textContent = p2.timeLeft.toFixed(1) + " sn"; });
+        if (p2.timeLeft <= 0) { clear2PTimer(); wrong2P(p2.buzzer); }
+      }, 100);
+    }
+
+    function wrong2P(pl) {
+      SFX.wrong(); clear2PTimer();
+      if (!p2.stealUsed) {
+        p2.stealUsed = true; p2.buzzer = pl === "p1" ? "p2" : "p1"; p2.showAns = false;
+        if (p2Cfg.mode === "mcq") p2.mcq = buildMcqOptions(p2.activePair);
+        start2PTimer(); render2P();
+      } else { p2.winner = null; p2.phase = "reveal"; render2P(); }
+    }
+
+    function award2P(pl) {
+      clear2PTimer(); SFX.correct(); fireConfetti(42);
+      p2.score[pl]++; p2.winner = pl;
+      if (p2.score[pl] >= p2Cfg.target) {
+        if (pl === "p1") stats.p1Wins++; else stats.p2Wins++;
+        saveStats(); SFX.fanfare(); fireConfetti(70); p2.phase = "over";
+      } else p2.phase = "reveal";
+      render2P();
+    }
+
+    // ==================== 9. BAŞLATMA & OLAY DİNLEYİCİLERİ ====================
+    function initApp() {
+      try {
+        document.getElementById("icon-solo-wrap").innerHTML = ICONS.user;
+        document.getElementById("icon-2p-wrap").innerHTML = ICONS.users;
+        document.getElementById("icon-arrow-solo").innerHTML = ICONS.arrowR;
+        document.getElementById("icon-arrow-2p").innerHTML = ICONS.arrowR;
+        document.getElementById("over-trophy-wrap").innerHTML = ICONS.trophy;
+        ["btn-solo-setup-back", "btn-2p-setup-back", "btn-solo-exit", "btn-2p-exit"].forEach(function (id) {
+          document.getElementById(id).innerHTML = ICONS.back;
+        });
+        document.querySelectorAll(".sound-toggle-btn").forEach(function (b) { b.innerHTML = ICONS.soundOn; });
+        saveStats();
+        updateSoloPoolInfo();
+      } catch (e) {}
+
+      document.body.addEventListener("pointerdown", function () { SFX.init(); }, { once: true });
+      document.querySelectorAll(".sound-toggle-btn").forEach(function (b) {
+        b.addEventListener("click", function () {
+          SFX.init(); SFX.muted = !SFX.muted;
+          document.querySelectorAll(".sound-toggle-btn").forEach(function (x) { x.innerHTML = SFX.muted ? ICONS.soundOff : ICONS.soundOn; });
+          if (!SFX.muted) SFX.click();
+        });
+      });
+
+      document.getElementById("btn-go-solo-setup").addEventListener("click", function () { SFX.click(); updateSoloPoolInfo(); showScreen("screen-solo-setup"); });
+      document.getElementById("btn-go-2p-setup").addEventListener("click", function () { SFX.click(); showScreen("screen-2p-setup"); });
+      document.getElementById("btn-solo-setup-back").addEventListener("click", function () { SFX.click(); showScreen("screen-home"); });
+      document.getElementById("btn-2p-setup-back").addEventListener("click", function () { SFX.click(); showScreen("screen-home"); });
+
+      document.querySelectorAll("[data-solo-opt]").forEach(function (grp) {
+        var key = grp.dataset.soloOpt;
+        grp.querySelectorAll(".pill-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            SFX.click();
+            grp.querySelectorAll(".pill-btn").forEach(function (x) { x.classList.remove("active"); });
+            btn.classList.add("active");
+            soloCfg[key] = key === "time" ? Number(btn.dataset.val) : btn.dataset.val;
+            if (key === "pool" || key === "matchType") updateSoloPoolInfo();
+          });
+        });
+      });
+
+      document.querySelectorAll("[data-p2-opt]").forEach(function (grp) {
+        var key = grp.dataset.p2Opt;
+        grp.querySelectorAll(".pill-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            SFX.click();
+            grp.querySelectorAll(".pill-btn").forEach(function (x) { x.classList.remove("active"); });
+            btn.classList.add("active");
+            p2Cfg[key] = (key === "target" || key === "time") ? Number(btn.dataset.val) : btn.dataset.val;
+          });
+        });
+      });
+
+      document.getElementById("btn-start-solo").addEventListener("click", function () { SFX.click(); startSoloGame(); });
+      document.getElementById("btn-start-2p").addEventListener("click", function () { SFX.click(); start2PGame(); });
+      document.getElementById("btn-solo-exit").addEventListener("click", function () { SFX.click(); clearSoloTimer(); clearCountdown(); showScreen("screen-home"); });
+
+      // İSİM/HARF VERMEYEN SPESİFİK FUTBOLCU İPUCU
+      document.getElementById("btn-solo-hint").addEventListener("click", function () {
+        if (solo.hintsLeft <= 0 || solo.locked) return;
+        SFX.click(); solo.hintsLeft--;
+        var target = solo.hintTarget || solo.currentPair.players[0];
+        var box = document.getElementById("solo-hint-box");
+        box.textContent = "İpucu: " + target.hint;
+        box.classList.remove("hidden");
+        updateSoloHud();
+      });
+
+      document.getElementById("btn-solo-pass").addEventListener("click", function () {
+        if (solo.passesLeft <= 0 || solo.locked) return;
+        SFX.click(); solo.passesLeft--; solo.streak = 0; nextSoloRound();
+      });
+      document.getElementById("btn-solo-next").addEventListener("click", function () {
+        SFX.click(); if (solo.lives <= 0) showSoloOver(); else nextSoloRound();
+      });
+
+      document.getElementById("solo-type-input").addEventListener("input", function () {
+        var q = normalizeText(document.getElementById("solo-type-input").value);
+        var list = document.getElementById("solo-ac-list");
+        if (q.length < 1 || solo.locked) { list.innerHTML = ""; return; }
+        var hits = PLAYERS.filter(function (p) { return p.norm.indexOf(q) !== -1; }).slice(0, 6);
+        list.innerHTML = hits.map(function (p) {
+          return '<button class="ac-item" data-pid="' + p.id + '"><span>' + p.name + '</span>' + flagSVG(p.country, 20, 13) + '</button>';
+        }).join("");
+        list.querySelectorAll(".ac-item").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var pl = PLAYERS.find(function (x) { return x.id === Number(b.dataset.pid); });
+            if (!pl) return;
+            document.getElementById("solo-type-input").value = pl.name; list.innerHTML = "";
+            finishSolo(playerMatchesPair(pl, solo.currentPair));
+          });
+        });
+      });
+
+      document.getElementById("btn-solo-submit").addEventListener("click", function () {
+        if (solo.locked) return;
+        var q = normalizeText(document.getElementById("solo-type-input").value);
+        if (!q) return;
+        finishSolo(solo.currentPair.players.some(function (p) { return p.norm === q || (p.norm.indexOf(q) !== -1 && q.length >= 4); }));
+      });
+
+      document.getElementById("btn-over-retry").addEventListener("click", function () { SFX.click(); startSoloGame(); });
+      document.getElementById("btn-over-menu").addEventListener("click", function () { SFX.click(); showScreen("screen-home"); });
+      document.getElementById("btn-2p-exit").addEventListener("click", function () { SFX.click(); clear2PTimer(); clearCountdown(); showScreen("screen-home"); });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initApp);
+    } else {
+      initApp();
+    }
+  })();
+  </script>
+</body>
+</html>
