@@ -1031,6 +1031,3337 @@
       solo.lives <= 0 ? finishSolo() : nextRound();
     });
   })();
+    <!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1F4A36" />
+  <title>KESİŞİM 90+ | Çınar Games</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-top: #1F4A36;
+      --bg-mid: #3B7A57;
+      --bg-bot: #275A40;
+
+      --glass: rgba(255, 255, 255, 0.72);
+      --glass-strong: rgba(255, 255, 255, 0.88);
+      --glass-soft: rgba(242, 247, 248, 0.65);
+      --border: rgba(255, 255, 255, 0.72);
+      --border-soft: rgba(14, 77, 91, 0.14);
+
+      --petrol: #0E4D5B;
+      --petrol-dark: #0A3842;
+      --muted: #4C6670;
+      --petrol-tint: rgba(226, 239, 242, 0.92);
+
+      --copper: #C46A3B;
+      --copper-dark: #AA562B;
+      --copper-tint: rgba(249, 236, 228, 0.94);
+
+      --ok: #15803D;
+      --ok-solid: #16A34A;
+      --ok-bg: rgba(220, 252, 231, 0.97);
+      --bad: #B91C1C;
+      --bad-solid: #DC2626;
+      --bad-bg: rgba(254, 226, 226, 0.97);
+
+      --shadow-card: 0 12px 30px rgba(8, 28, 18, 0.24);
+      --shadow-sm: 0 4px 12px rgba(8, 28, 18, 0.14);
+      --shadow-copper: 0 8px 20px rgba(196, 106, 59, 0.34);
+      --hud-shadow: 0 2px 8px rgba(10, 32, 22, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+      color: var(--petrol);
+      font-family: 'Rubik', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+      touch-action: manipulation;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==================== ARKA PLAN KATMANI ==================== */
+    #bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .mist {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(36px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .mist-tl {
+      width: 420px; height: 360px; top: -150px; left: -140px;
+      background: radial-gradient(circle, rgba(240, 252, 244, 0.14) 0%, rgba(240, 252, 244, 0.05) 50%, transparent 72%);
+    }
+    .mist-tr {
+      width: 420px; height: 360px; top: -150px; right: -140px;
+      background: radial-gradient(circle, rgba(240, 252, 244, 0.14) 0%, rgba(240, 252, 244, 0.05) 50%, transparent 72%);
+    }
+
+    .bokeh-dot {
+      position: fixed;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.16) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .floodlight-rig {
+      position: fixed;
+      top: -10px;
+      width: 170px;
+      height: 150px;
+      pointer-events: none;
+      z-index: 0;
+      animation: floodBreathe 6.5s ease-in-out infinite alternate;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .floodlight-rig.left { left: -34px; transform-origin: 34px 20px; }
+    .floodlight-rig.right { right: -34px; transform-origin: 136px 20px; animation-delay: -3.2s; }
+    @keyframes floodBreathe {
+      0%   { opacity: 0.9; filter: brightness(0.98); }
+      100% { opacity: 1;   filter: brightness(1.06); }
+    }
+
+    .flood-panel {
+      position: absolute;
+      top: 14px;
+      width: 108px;
+      height: 54px;
+      padding: 6px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(16, 36, 28, 0.56) 0%, rgba(12, 28, 22, 0.42) 100%);
+      border: 1px solid rgba(200, 255, 240, 0.42);
+      box-shadow: 0 8px 24px rgba(10, 28, 20, 0.32), 0 0 38px 10px rgba(175, 246, 255, 0.36);
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 4px;
+      place-items: center;
+      pointer-events: none;
+    }
+    .floodlight-rig.left .flood-panel { left: 28px; transform: rotate(22deg); }
+    .floodlight-rig.right .flood-panel { right: 28px; transform: rotate(-22deg); }
+
+    .flood-led {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: radial-gradient(circle, #FFFFFF 0%, #F4FCFF 42%, rgba(208, 240, 255, 0.55) 72%, transparent 100%);
+      box-shadow: 0 0 6px 2px rgba(255, 255, 255, 0.9), 0 0 14px 4px rgba(220, 246, 255, 0.5);
+    }
+
+    .flood-beam {
+      position: fixed; top: 10px; width: 380px; height: 440px;
+      pointer-events: none; filter: blur(26px); transform-origin: top center; z-index: 0;
+      transition: opacity 0.3s ease;
+    }
+    .flood-beam.left {
+      left: -120px;
+      background: conic-gradient(from 118deg at 36% 6%, transparent 0deg, rgba(244,253,255,0.22) 18deg, rgba(232,250,246,0.14) 36deg, rgba(220,248,236,0.05) 54deg, transparent 68deg);
+      transform: rotate(-6deg);
+    }
+    .flood-beam.right {
+      right: -120px;
+      background: conic-gradient(from 174deg at 64% 6%, transparent 0deg, rgba(220,248,236,0.05) 14deg, rgba(232,250,246,0.14) 32deg, rgba(244,253,255,0.22) 50deg, transparent 68deg);
+      transform: rotate(6deg);
+    }
+
+    body.mode-2p-active .floodlight-rig { opacity: 0.36; transform: scale(0.84); }
+    body.mode-2p-active .flood-beam { opacity: 0.3; }
+
+    .bg-pitch-svg, #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .bg-pitch-svg {
+      filter: drop-shadow(0 0 8px rgba(170, 255, 224, 0.45)) drop-shadow(0 0 20px rgba(72, 235, 190, 0.25));
+    }
+
+    /* Hafif ve şık neon 90+ vurgusu */
+    .neon-90 {
+      color: #E88248;
+      text-shadow: 0 0 6px rgba(255, 146, 84, 0.5), 0 0 14px rgba(196, 106, 59, 0.32);
+    }
+
+    /* ==================== AÇILIŞ ANİMASYONU (KESİŞİM 90+ / ÇINAR GAMES) ==================== */
+    #intro-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: radial-gradient(circle at 50% 42%, rgba(30, 82, 64, 0.99) 0%, rgba(14, 48, 42, 0.99) 62%, rgba(9, 28, 25, 1) 100%);
+      opacity: 1;
+      transition: opacity 0.38s ease;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+    #intro-splash.closing {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #intro-splash.hidden-done {
+      display: none !important;
+      pointer-events: none !important;
+    }
+    .intro-leaf {
+      stroke-dasharray: 240;
+      stroke-dashoffset: 240;
+      animation: drawLine 0.72s cubic-bezier(0.25, 0.85, 0.35, 1) forwards;
+    }
+    @keyframes drawLine {
+      to { stroke-dashoffset: 0; }
+    }
+    .intro-game-title {
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+      opacity: 0;
+      transform: translateY(10px) scale(0.95);
+      animation: introRise 0.52s 0.16s cubic-bezier(0.22, 1.2, 0.36, 1) forwards;
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.38);
+      line-height: 1;
+    }
+    .intro-studio {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.26em;
+      color: rgba(255, 255, 255, 0.78);
+      opacity: 0;
+      transform: translateY(8px);
+      animation: introRise 0.48s 0.4s ease forwards;
+    }
+    .intro-studio span {
+      color: #E28755;
+    }
+    .intro-skip-hint {
+      position: absolute;
+      bottom: 24px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.45);
+      opacity: 0;
+      animation: introFade 0.4s 0.5s ease forwards;
+    }
+    @keyframes introRise {
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes introFade {
+      to { opacity: 1; }
+    }
+
+    /* ==================== UYGULAMA İSKELETİ ==================== */
+    #app-stage {
+      position: relative;
+      z-index: 20;
+      pointer-events: auto;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #app-shell {
+      position: relative;
+      z-index: 20;
+      pointer-events: auto;
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 520px) {
+      #app-shell {
+        height: min(100dvh, 860px);
+        border-radius: 30px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        box-shadow: 0 24px 64px rgba(10, 30, 20, 0.36);
+      }
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+      position: relative;
+      z-index: 20;
+      pointer-events: auto;
+    }
+    .screen.active {
+      display: flex;
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .hidden { display: none !important; }
+
+    /* Buzlu Cam Kartlar */
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      border-radius: 20px;
+    }
+    .card-soft {
+      background: var(--glass-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+    }
+
+    .hud-text { color: #FFFFFF; text-shadow: var(--hud-shadow); }
+    .hud-sub { color: rgba(255, 255, 255, 0.92); text-shadow: var(--hud-shadow); }
+    .section-label {
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      margin: 0 0 6px 4px;
+      text-shadow: var(--hud-shadow);
+    }
+
+    .scroll-y {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .scroll-y::-webkit-scrollbar { display: none; }
+
+    button {
+      font-family: 'Rubik', sans-serif;
+      cursor: pointer;
+      touch-action: manipulation;
+      border: none;
+      outline: none;
+      position: relative;
+      z-index: 20;
+      pointer-events: auto;
+      transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    button:active:not(:disabled) { transform: scale(0.97); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-icon {
+      width: 42px; height: 42px; border-radius: 13px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(10, 30, 20, 0.18);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      flex-shrink: 0;
+    }
+    .btn-icon:hover:not(:disabled) { background: rgba(255, 255, 255, 0.28); }
+    .btn-icon.is-muted {
+      background: rgba(185, 28, 28, 0.42);
+      border-color: rgba(252, 165, 165, 0.78);
+      color: #FFE4E4;
+    }
+
+    .btn-copper {
+      min-height: 52px; border-radius: 16px;
+      background: var(--copper); color: #FFFFFF;
+      font-weight: 700; font-size: 15px; letter-spacing: 0.04em;
+      box-shadow: var(--shadow-copper), 0 0 16px rgba(234, 139, 86, 0.28);
+      padding: 0 20px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-copper:hover:not(:disabled) { background: var(--copper-dark); }
+
+    .btn-white {
+      min-height: 44px; border-radius: 14px;
+      background: var(--glass);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      color: var(--petrol); border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      font-weight: 600; font-size: 13.5px; padding: 0 14px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+
+    /* ==================== ANA EKRAN MOD KARTLARI ==================== */
+    .mode-card {
+      width: 100%;
+      min-height: 86px;
+      padding: 14px 16px;
+      border-radius: 22px;
+      background: var(--glass);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+    }
+    .mode-card:hover { background: var(--glass-strong); }
+
+    .mode-icon-3d {
+      width: 56px;
+      height: 56px;
+      border-radius: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .mode-icon-3d.solo {
+      background: linear-gradient(145deg, #EA8B56 0%, #C46A3B 60%, #9E4E24 100%);
+      border: 1.5px solid rgba(255, 224, 200, 0.65);
+      box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.45), inset 0 -3px 5px rgba(90, 36, 10, 0.38), 0 6px 14px rgba(158, 78, 36, 0.35);
+    }
+    .mode-icon-3d.duo {
+      background: linear-gradient(145deg, #2B8498 0%, #0E4D5B 62%, #08333D 100%);
+      border: 1.5px solid rgba(186, 232, 242, 0.55);
+      box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.38), inset 0 -3px 5px rgba(4, 28, 34, 0.46), 0 6px 14px rgba(8, 51, 61, 0.38);
+    }
+
+    .mode-arrow-pill {
+      width: 34px;
+      height: 34px;
+      border-radius: 99px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .mode-arrow-pill.solo {
+      background: rgba(196, 106, 59, 0.14);
+      border: 1.5px solid rgba(196, 106, 59, 0.45);
+      color: var(--copper);
+    }
+    .mode-arrow-pill.duo {
+      background: rgba(14, 77, 91, 0.11);
+      border: 1.5px solid rgba(14, 77, 91, 0.38);
+      color: var(--petrol);
+    }
+
+    .btn-about-mini {
+      align-self: center;
+      padding: 7px 16px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(8, 28, 18, 0.18);
+    }
+    .btn-about-mini:hover { background: rgba(255, 255, 255, 0.3); }
+
+    /* ==================== MODALLAR (HAKKIMIZDA & AYARLAR) ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(10, 30, 22, 0.74);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      pointer-events: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.active {
+      display: flex;
+      pointer-events: auto;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 22px;
+      box-shadow: 0 20px 50px rgba(6, 22, 14, 0.42);
+    }
+
+    /* Ayarlar Satırları & Anahtarlar */
+    .set-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      background: var(--glass-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: 13px;
+    }
+    .set-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--petrol);
+    }
+    .switch-btn {
+      width: 48px;
+      height: 27px;
+      border-radius: 99px;
+      background: #BCCAD0;
+      padding: 3px;
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease;
+    }
+    .switch-btn::after {
+      content: "";
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+      transition: transform 0.2s cubic-bezier(0.22, 1.3, 0.36, 1);
+    }
+    .switch-btn.on {
+      background: var(--ok-solid);
+    }
+    .switch-btn.on::after {
+      transform: translateX(21px);
+    }
+    .vol-slider {
+      width: 100%;
+      accent-color: var(--copper);
+      height: 6px;
+      cursor: pointer;
+    }
+
+    /* Pill Seçiciler */
+    .pill-grid { display: grid; gap: 8px; }
+    .pill-btn {
+      min-height: 44px;
+      border-radius: 13px;
+      background: var(--glass-soft);
+      border: 1px solid var(--border-soft);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .pill-btn.active {
+      background: var(--copper);
+      border-color: var(--copper);
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(196, 106, 59, 0.28);
+    }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 5px 10px; border-radius: 99px; font-size: 12px; font-weight: 700;
+      background: var(--glass); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--border); color: var(--petrol); box-shadow: var(--shadow-sm);
+    }
+    .badge-copper {
+      background: var(--copper); border-color: var(--copper); color: #FFFFFF;
+      box-shadow: var(--shadow-copper);
+    }
+    .badge-gold {
+      background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%) !important;
+      border-color: #FDE68A !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.45) !important;
+    }
+    .streak-pulse {
+      animation: streakPulse 0.45s cubic-bezier(0.22, 1.4, 0.36, 1);
+    }
+    @keyframes streakPulse {
+      0%   { transform: scale(1); }
+      45%  { transform: scale(1.24); }
+      100% { transform: scale(1); }
+    }
+
+    /* Solo Eşleşme */
+    .matchup-box {
+      display: grid; grid-template-columns: 1fr auto 1fr;
+      align-items: center; gap: 10px; padding: 0 16px;
+    }
+    .entity-card {
+      background: var(--glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border); box-shadow: var(--shadow-card);
+      border-radius: 20px; padding: 14px 10px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; min-height: 142px;
+    }
+    .x-badge {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--copper); color: #FFFFFF;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 700; box-shadow: var(--shadow-copper), 0 0 14px rgba(234, 139, 86, 0.42);
+    }
+
+    .timer-track {
+      width: 100%; height: 7px; background: rgba(255, 255, 255, 0.24);
+      border-radius: 99px; overflow: hidden;
+    }
+    .timer-fill {
+      height: 100%; width: 100%; border-radius: 99px;
+      background: #FFFFFF; transition: width 0.1s linear, background-color 0.2s ease;
+    }
+    .timer-urgent { background: var(--copper) !important; animation: pulseBar 0.45s ease infinite alternate; }
+    @keyframes pulseBar { from { opacity: 1; } to { opacity: 0.65; } }
+
+    /* Şıklar & Canlı Doğru/Yanlış Vurguları */
+    .opt-btn {
+      width: 100%; min-height: 54px; border-radius: 15px; padding: 10px 14px;
+      background: var(--glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border: 2px solid var(--border); box-shadow: var(--shadow-sm);
+      color: var(--petrol); font-size: 15px; font-weight: 600; text-align: left;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .opt-letter {
+      width: 28px; height: 28px; border-radius: 9px;
+      background: var(--petrol-tint); color: var(--petrol);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 800; flex-shrink: 0;
+    }
+    .opt-state-icon {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .opt-btn.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-solid);
+      color: var(--ok);
+      box-shadow: 0 0 18px rgba(22, 163, 74, 0.32), var(--shadow-sm);
+      opacity: 1 !important;
+    }
+    .opt-btn.correct .opt-letter { background: var(--ok-solid); color: #FFFFFF; }
+    .opt-btn.wrong {
+      background: var(--bad-bg);
+      border-color: var(--bad-solid);
+      color: var(--bad);
+      box-shadow: 0 0 16px rgba(220, 38, 38, 0.28), var(--shadow-sm);
+      opacity: 1 !important;
+    }
+    .opt-btn.wrong .opt-letter { background: var(--bad-solid); color: #FFFFFF; }
+    .opt-btn.dimmed { opacity: 0.52; }
+
+    .shake-anim {
+      animation: wrongShake 0.34s ease;
+    }
+    @keyframes wrongShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      45% { transform: translateX(6px); }
+      70% { transform: translateX(-4px); }
+      88% { transform: translateX(3px); }
+    }
+
+    /* Uçan Puan & Mini Yıldız Parçacıkları */
+    #floating-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .float-pill {
+      position: fixed;
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #FFFFFF;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+      pointer-events: none;
+      white-space: nowrap;
+      transform: translate(-50%, -50%);
+      animation: floatUp 0.9s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+    }
+    .float-pill.ok { background: var(--ok-solid); }
+    .float-pill.bad { background: var(--bad-solid); }
+    .float-pill.gold { background: linear-gradient(135deg, #F59E0B, #D97706); }
+    @keyframes floatUp {
+      0%   { opacity: 0; transform: translate(-50%, -20%) scale(0.75); }
+      22%  { opacity: 1; transform: translate(-50%, -70%) scale(1.06); }
+      100% { opacity: 0; transform: translate(-50%, -185%) scale(0.95); }
+    }
+    .star-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 102;
+      will-change: transform, opacity;
+    }
+
+    .ac-list { display: flex; flex-direction: column; gap: 6px; max-height: 185px; overflow-y: auto; }
+    .ac-item {
+      width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 12px;
+      background: var(--glass); border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+      color: var(--petrol); font-size: 14px; font-weight: 600;
+      display: flex; align-items: center; justify-content: space-between; text-align: left;
+    }
+    #solo-type-input.state-ok { border: 2px solid var(--ok-solid) !important; background: var(--ok-bg) !important; color: var(--ok) !important; }
+    #solo-type-input.state-bad { border: 2px solid var(--bad-solid) !important; background: var(--bad-bg) !important; color: var(--bad) !important; }
+
+    /* 2P Bölünmüş Ekran */
+    .p-zone {
+      flex: 1; min-height: 0; display: flex; flex-direction: column;
+      padding: 8px 12px; position: relative; overflow: hidden;
+    }
+    #p2-zone-top { transform: rotate(180deg); border-top: 2px solid rgba(196, 106, 59, 0.78); }
+    #p1-zone-bot { border-top: 2px solid rgba(255, 255, 255, 0.35); }
+    .center-strip {
+      height: 44px; flex-shrink: 0;
+      background: rgba(12, 36, 26, 0.78);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 10px; z-index: 22;
+    }
+    .p-filter-row {
+      display: flex; gap: 4px; align-items: center; margin-bottom: 5px; flex-shrink: 0;
+    }
+    .p-search {
+      flex: 1; min-width: 80px; height: 30px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--glass-strong);
+      color: var(--petrol); font-family: 'Rubik', sans-serif; font-size: 11.5px;
+      padding: 0 8px; outline: none;
+    }
+    .p-tab {
+      height: 30px; padding: 0 9px; border-radius: 9px;
+      background: rgba(255,255,255,0.2); color: #FFFFFF;
+      font-size: 10.5px; font-weight: 700; border: 1px solid rgba(255,255,255,0.25);
+      flex-shrink: 0;
+    }
+    .p-tab.active { background: var(--copper); border-color: var(--copper); }
+
+    .pick-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+      overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px;
+      flex: 1; min-height: 0; align-content: start;
+    }
+    .pick-grid.countries { grid-template-columns: repeat(3, 1fr); }
+    .pick-tile {
+      min-height: 52px; border-radius: 11px;
+      background: var(--glass); border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+      color: var(--petrol); display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 4px 2px; gap: 2px; position: relative; font-size: 9.5px; font-weight: 700;
+    }
+    .pick-tile.locked { opacity: 0.42; border-style: dashed; }
+    .lock-badge {
+      position: absolute; top: 2px; right: 2px;
+      display: inline-flex; align-items: center; gap: 1px;
+      font-size: 8px; background: var(--copper-tint); color: var(--copper);
+      border-radius: 5px; padding: 1px 3px; font-weight: 700;
+    }
+
+    .p-opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex: 1; min-height: 0; }
+    .p-opt-btn {
+      min-height: 46px; border-radius: 12px;
+      background: var(--glass); border: 2px solid var(--border); box-shadow: var(--shadow-sm);
+      color: var(--petrol); font-size: 12.5px; font-weight: 600;
+      padding: 6px 8px; text-align: center; display: flex; align-items: center; justify-content: center; gap: 4px;
+    }
+    .p-opt-btn.correct { background: var(--ok-bg); border-color: var(--ok-solid); color: var(--ok); opacity: 1 !important; }
+    .p-opt-btn.wrong { background: var(--bad-bg); border-color: var(--bad-solid); color: var(--bad); opacity: 1 !important; }
+    .p-opt-btn.dimmed { opacity: 0.5; }
+  </style>
+</head>
+<body>
+
+  <!-- ARKA PLAN KATMANI -->
+  <div id="bg-layer" aria-hidden="true">
+    <div class="mist mist-tl"></div>
+    <div class="mist mist-tr"></div>
+    <div class="bokeh-dot" style="width:90px;height:90px;top:24%;left:14%;"></div>
+    <div class="bokeh-dot" style="width:120px;height:120px;bottom:18%;right:10%;"></div>
+    <div class="flood-beam left"></div>
+    <div class="flood-beam right"></div>
+
+    <div class="floodlight-rig left">
+      <div class="flood-panel">
+        <span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span>
+        <span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span>
+        <span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span>
+      </div>
+    </div>
+    <div class="floodlight-rig right">
+      <div class="flood-panel">
+        <span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span>
+        <span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span>
+        <span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span><span class="flood-led"></span>
+      </div>
+    </div>
+
+    <svg class="bg-pitch-svg" viewBox="0 0 480 860" preserveAspectRatio="xMidYMid slice">
+      <g stroke="rgba(180,255,232,0.58)" stroke-width="2" fill="none">
+        <rect x="24" y="24" width="432" height="812" rx="4" />
+        <line x1="24" y1="430" x2="456" y2="430" />
+        <circle cx="240" cy="430" r="68" />
+        <circle cx="240" cy="430" r="3.5" fill="rgba(195,255,238,0.85)" />
+        <rect x="114" y="24" width="252" height="124" />
+        <rect x="178" y="24" width="124" height="44" />
+        <path d="M 192 148 A 56 56 0 0 0 288 148" />
+        <rect x="114" y="712" width="252" height="124" />
+        <rect x="178" y="792" width="124" height="44" />
+        <path d="M 192 712 A 56 56 0 0 1 288 712" />
+      </g>
+    </svg>
+
+    <canvas id="fx-canvas"></canvas>
+  </div>
+
+  <!-- UÇAN EFEKT KATMANI -->
+  <div id="floating-layer" aria-hidden="true"></div>
+
+  <!-- AÇILIŞ ANİMASYONU (KESİŞİM 90+ ön planda, ÇINAR GAMES altta) -->
+  <div id="intro-splash" role="button" aria-label="Geçmek için dokun">
+    <svg width="96" height="62" viewBox="0 0 96 62" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle class="intro-leaf" cx="36" cy="30" r="20" stroke="#FFFFFF" stroke-width="3.6" />
+      <circle class="intro-leaf" cx="60" cy="30" r="20" stroke="#E28755" stroke-width="3.6" style="animation-delay:0.12s;" />
+      <path class="intro-leaf" d="M48 16 C43 24, 43 36, 48 44 C53 36, 53 24, 48 16 Z" stroke="rgba(226,245,239,0.72)" stroke-width="1.6" style="animation-delay:0.25s;" />
+    </svg>
+    <div class="intro-game-title">KESİŞİM <span class="neon-90">90+</span></div>
+    <div class="intro-studio">ÇINAR <span>GAMES</span></div>
+    <div class="intro-skip-hint">ATLAMAK İÇİN DOKUN</div>
+  </div>
+
+  <!-- HAKKIMIZDA MODALI -->
+  <div id="about-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card" style="text-align:center;">
+      <div style="font-size:23px; font-weight:800; color:var(--petrol);">KESİŞİM <span class="neon-90">90+</span></div>
+      <div id="about-credit" style="font-size:12px; font-weight:600; color:var(--muted); margin-top:-6px;">Çınar Games tarafından geliştirilmiştir.</div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="card-soft" style="padding:10px;">
+          <div id="about-clubs-count" style="font-size:23px; font-weight:800; color:var(--copper); line-height:1.1;">82</div>
+          <div id="about-clubs-label" style="font-size:10.5px; font-weight:700; color:var(--muted); margin-top:2px;">KULÜP</div>
+        </div>
+        <div class="card-soft" style="padding:10px;">
+          <div id="about-players-count" style="font-size:23px; font-weight:800; color:var(--petrol); line-height:1.1;">240+</div>
+          <div id="about-players-label" style="font-size:10.5px; font-weight:700; color:var(--muted); margin-top:2px;">FUTBOLCU</div>
+        </div>
+      </div>
+
+      <div id="about-howto" class="card-soft" style="padding:11px 12px; font-size:12.5px; color:var(--petrol); line-height:1.45; text-align:left;">
+        <strong>Nasıl Oynanır?</strong><br/>
+        Ortak kulüp veya milliyet kesişimlerini bul. 3'lü seride <strong>+200</strong>, 6'lı seride <strong>+300</strong> puan kazan.
+      </div>
+
+      <div class="card-soft" style="padding:10px 12px; font-size:11.5px; color:var(--petrol); line-height:1.42; text-align:left; display:flex; flex-direction:column; gap:5px;">
+        <div id="about-data-note">Süper Lig, Avrupa devleri ve birkaç ikonik Şampiyonlar Ligi / alt lig kulübü içerir; kayıtlar zamanla güncellenir.</div>
+        <div id="about-legal-note" style="color:var(--muted); border-top:1px solid var(--border-soft); padding-top:5px;">Kulüp armaları telifsiz özel vektör tasarımdır; resmi kulüp veya lig lisansı iddiası taşımaz.</div>
+      </div>
+
+      <div style="font-size:11.5px; font-weight:600; color:var(--petrol); line-height:1.4;">
+        <span id="about-support-label">Destek:</span> <a href="mailto:muhammedrizacinar@gmail.com" style="color:var(--copper); text-decoration:none;">muhammedrizacinar@gmail.com</a>
+        <div id="about-version" style="font-size:10.5px; color:var(--muted); margin-top:3px;">Çınar Games • v1.0</div>
+      </div>
+
+      <button id="btn-close-about" class="btn-copper" style="width:100%; min-height:46px;">KAPAT</button>
+    </div>
+  </div>
+
+  <!-- AYARLAR MODALI -->
+  <div id="settings-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <h3 id="settings-title" style="margin:0; font-size:20px; font-weight:800; color:var(--petrol);">AYARLAR</h3>
+        <button id="btn-close-settings" class="btn-white" style="min-height:36px; padding:0 12px; font-size:12.5px;">KAPAT</button>
+      </div>
+
+      <div class="set-row">
+        <span id="set-lbl-music" class="set-label">Arka Plan Müziği</span>
+        <button id="btn-set-music" class="switch-btn on" type="button" aria-label="Arka Plan Müziği"></button>
+      </div>
+
+      <div class="card-soft" style="padding:9px 11px; display:flex; flex-direction:column; gap:5px;">
+        <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:var(--petrol);">
+          <span id="set-lbl-volume">Müzik Sesi</span>
+          <span id="set-vol-val" style="color:var(--copper);">40%</span>
+        </div>
+        <input id="set-vol-slider" class="vol-slider" type="range" min="0" max="100" step="5" value="40" />
+      </div>
+
+      <div class="set-row">
+        <span id="set-lbl-sfx" class="set-label">Efekt Sesleri</span>
+        <button id="btn-set-sfx" class="switch-btn on" type="button" aria-label="Efekt Sesleri"></button>
+      </div>
+
+      <div class="set-row">
+        <span id="set-lbl-haptics" class="set-label">Titreşim</span>
+        <button id="btn-set-haptics" class="switch-btn on" type="button" aria-label="Titreşim"></button>
+      </div>
+
+      <div class="set-row">
+        <span id="set-lbl-hint" class="set-label">İpucu Düğmesini Göster</span>
+        <button id="btn-set-hint" class="switch-btn on" type="button" aria-label="İpucu Düğmesini Göster"></button>
+      </div>
+
+      <div class="card-soft" style="padding:9px 11px; display:flex; flex-direction:column; gap:6px;">
+        <div id="set-lbl-lang" style="font-size:12px; font-weight:700; color:var(--petrol);">Dil</div>
+        <div id="set-lang-group" class="pill-grid" style="grid-template-columns:1fr 1fr;">
+          <button class="pill-btn active" style="min-height:36px; font-size:12px;" data-set-lang="tr">Türkçe</button>
+          <button class="pill-btn" style="min-height:36px; font-size:12px;" data-set-lang="en">English</button>
+        </div>
+      </div>
+
+      <div class="card-soft" style="padding:9px 11px; display:flex; flex-direction:column; gap:6px;">
+        <div id="set-lbl-time" style="font-size:12px; font-weight:700; color:var(--petrol);">Varsayılan Tur Süresi</div>
+        <div id="set-time-group" class="pill-grid" style="grid-template-columns:repeat(4,1fr);">
+          <button class="pill-btn" style="min-height:36px; font-size:12px;" data-set-time="5">5 SN</button>
+          <button class="pill-btn active" style="min-height:36px; font-size:12px;" data-set-time="12">12 SN</button>
+          <button class="pill-btn" style="min-height:36px; font-size:12px;" data-set-time="15">15 SN</button>
+          <button class="pill-btn" style="min-height:36px; font-size:12px;" data-set-time="0">∞</button>
+        </div>
+      </div>
+
+      <button id="btn-replay-intro" class="btn-white" style="width:100%; min-height:42px; font-size:13px;">Giriş Animasyonunu Tekrar Oynat</button>
+
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        <button id="btn-reset-stats" class="btn-white" style="width:100%; min-height:42px; font-size:13px; color:var(--bad); border-color:rgba(220,38,38,0.35);">İstatistikleri Sıfırla</button>
+        <div id="reset-confirm-row" class="card-soft hidden" style="padding:9px 10px; display:flex; align-items:center; justify-content:space-between; gap:8px; border-color:rgba(220,38,38,0.4); background:rgba(254,226,226,0.75);">
+          <span id="reset-confirm-msg" style="font-size:11.5px; font-weight:700; color:var(--bad);">Rekor ve seri silinsin mi?</span>
+          <div style="display:flex; gap:6px; flex-shrink:0;">
+            <button id="btn-reset-no" class="btn-white" style="min-height:32px; padding:0 10px; font-size:11.5px;">Vazgeç</button>
+            <button id="btn-reset-yes" style="min-height:32px; padding:0 10px; border-radius:10px; background:var(--bad-solid); color:#FFF; font-size:11.5px; font-weight:700;">Sıfırla</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANA UYGULAMA -->
+  <div id="app-stage">
+    <div id="app-shell">
+
+      <!-- EKRAN 1: ANA MENÜ -->
+      <section id="screen-home" class="screen active">
+        <div style="display:flex; justify-content:flex-end; gap:8px; padding:16px 16px 0;">
+          <button class="btn-icon sound-toggle-btn" title="Ses Aç/Kapat" aria-label="Ses Aç/Kapat"></button>
+          <button class="btn-icon settings-open-btn" title="Ayarlar" aria-label="Ayarlar"></button>
+        </div>
+
+        <div style="flex:1; display:flex; flex-direction:column; justify-content:center; padding:0 20px 20px; gap:20px;">
+          <div style="text-align:center;">
+            <div style="display:inline-flex; justify-content:center; margin-bottom:10px;">
+              <svg width="78" height="48" viewBox="0 0 78 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="28" cy="24" r="19" stroke="#FFFFFF" stroke-width="4.5" fill="rgba(255,255,255,0.08)" />
+                <circle cx="50" cy="24" r="19" stroke="#C46A3B" stroke-width="4.5" fill="rgba(196,106,59,0.14)" />
+              </svg>
+            </div>
+            <h1 class="hud-text" style="margin:0; font-size:44px; font-weight:800; letter-spacing:-0.03em; line-height:1;">
+              KESİŞİM <span class="neon-90">90+</span>
+            </h1>
+          </div>
+
+          <div class="card" style="display:grid; grid-template-columns:1fr 1fr 1fr; padding:14px 8px; text-align:center;">
+            <div>
+              <div id="stat-best-score" style="font-size:24px; font-weight:800; color:var(--copper); line-height:1.1;">0</div>
+              <div id="stat-best-score-lbl" style="font-size:11px; font-weight:600; color:var(--muted); margin-top:2px;">REKOR</div>
+            </div>
+            <div style="border-left:1px solid var(--border-soft); border-right:1px solid var(--border-soft);">
+              <div id="stat-best-streak" style="font-size:24px; font-weight:800; color:var(--petrol); line-height:1.1;">0</div>
+              <div id="stat-best-streak-lbl" style="font-size:11px; font-weight:600; color:var(--muted); margin-top:2px;">EN İYİ SERİ</div>
+            </div>
+            <div>
+              <div id="stat-total-correct" style="font-size:24px; font-weight:800; color:var(--petrol); line-height:1.1;">0</div>
+              <div id="stat-total-correct-lbl" style="font-size:11px; font-weight:600; color:var(--muted); margin-top:2px;">DOĞRU</div>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <button id="btn-go-solo-setup" class="mode-card">
+              <div class="mode-icon-3d solo">
+                <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="14.5" cy="11.5" r="4.5" fill="rgba(255,244,236,0.94)"/>
+                  <path d="M6.5 27.5C6.5 21.8 10 18.2 14.5 18.2C19 18.2 22.5 21.8 22.5 27.5" fill="rgba(255,244,236,0.92)"/>
+                  <path d="M12.2 18.2L14.5 21.4L16.8 18.2" stroke="#C46A3B" stroke-width="1.6" stroke-linejoin="round"/>
+                  <path d="M25.5 7.5L26.9 10.4L30 10.8L27.7 13L28.3 16L25.5 14.5L22.7 16L23.3 13L21 10.8L24.1 10.4L25.5 7.5Z" fill="#FFE6B8"/>
+                </svg>
+              </div>
+              <div style="flex:1;">
+                <div id="home-solo-title" style="font-size:19px; font-weight:800; color:var(--petrol); letter-spacing:-0.01em;">TEK KİŞİLİK</div>
+                <div id="home-solo-sub" style="font-size:12.5px; font-weight:500; color:var(--muted); margin-top:2px;">Kendi rekorunu kır</div>
+              </div>
+              <div class="mode-arrow-pill solo" id="icon-arrow-solo"></div>
+            </button>
+
+            <button id="btn-go-2p-setup" class="mode-card">
+              <div class="mode-icon-3d duo">
+                <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="11.5" cy="11.5" r="3.8" fill="rgba(220,248,255,0.92)"/>
+                  <path d="M5 24.5C5 19.8 7.8 17 11.5 17C14.3 17 16.6 18.5 17.6 21" fill="rgba(220,248,255,0.88)"/>
+                  <circle cx="24.5" cy="11.5" r="3.8" fill="rgba(220,248,255,0.92)"/>
+                  <path d="M31 24.5C31 19.8 28.2 17 24.5 17C21.7 17 19.4 18.5 18.4 21" fill="rgba(220,248,255,0.88)"/>
+                  <rect x="11.5" y="21" width="13" height="8.5" rx="3" fill="#08333D" stroke="rgba(198,242,252,0.85)" stroke-width="1.2"/>
+                  <text x="18" y="27.3" text-anchor="middle" fill="#FFFFFF" font-family="Rubik,sans-serif" font-size="6.8" font-weight="800">VS</text>
+                </svg>
+              </div>
+              <div style="flex:1;">
+                <div id="home-2p-title" style="font-size:19px; font-weight:800; color:var(--petrol); letter-spacing:-0.01em;">2 KİŞİLİK</div>
+                <div id="home-2p-sub" style="font-size:12.5px; font-weight:500; color:var(--muted); margin-top:2px;">Aynı telefonda kapış</div>
+              </div>
+              <div class="mode-arrow-pill duo" id="icon-arrow-2p"></div>
+            </button>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:center; padding-bottom:18px;">
+          <button id="btn-open-about" class="btn-about-mini">
+            <span id="icon-info-wrap" style="display:inline-flex;"></span>
+            <span id="home-about-lbl">Hakkımızda</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- EKRAN 2: TEK KİŞİLİK KURULUM -->
+      <section id="screen-solo-setup" class="screen">
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 16px;">
+          <button class="btn-icon" id="btn-solo-setup-back" aria-label="Geri"></button>
+          <h2 id="solo-setup-title" class="hud-text" style="font-size:19px; font-weight:700; margin:0;">TEK KİŞİLİK</h2>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-icon sound-toggle-btn" aria-label="Ses"></button>
+            <button class="btn-icon settings-open-btn" aria-label="Ayarlar"></button>
+          </div>
+        </div>
+
+        <div style="flex:1; padding:6px 16px 20px; display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div>
+              <div id="solo-lbl-match" class="section-label">EŞLEŞME TÜRÜ</div>
+              <div class="card" style="padding:10px;">
+                <div class="pill-grid" style="grid-template-columns:1fr 1fr;" data-solo-opt="matchType">
+                  <button class="pill-btn active" data-val="club_club" data-i18n="clubClub">KULÜP × KULÜP</button>
+                  <button class="pill-btn" data-val="club_country" data-i18n="clubCountry">KULÜP × ÜLKE</button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div id="solo-lbl-mode" class="section-label">CEVAP TÜRÜ</div>
+              <div class="card" style="padding:10px;">
+                <div class="pill-grid" style="grid-template-columns:1fr 1fr;" data-solo-opt="mode">
+                  <button class="pill-btn active" data-val="mcq" data-i18n="mcqMode">4 ŞIKLI</button>
+                  <button class="pill-btn" data-val="type" data-i18n="typeMode">İSİM YAZ</button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div id="solo-lbl-time" class="section-label">TUR SÜRESİ</div>
+              <div class="card" style="padding:10px;">
+                <div class="pill-grid" style="grid-template-columns:repeat(4,1fr);" data-solo-opt="time">
+                  <button class="pill-btn" data-val="5" data-i18n="t5">5 SN</button>
+                  <button class="pill-btn active" data-val="12" data-i18n="t12">12 SN</button>
+                  <button class="pill-btn" data-val="15" data-i18n="t15">15 SN</button>
+                  <button class="pill-btn" data-val="0" data-i18n="tInf">SÜRESİZ</button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div id="solo-lbl-pool" class="section-label">LİG HAVUZU</div>
+              <div class="card" style="padding:10px;">
+                <div class="pill-grid" style="grid-template-columns:repeat(3,1fr);" data-solo-opt="pool">
+                  <button class="pill-btn active" data-val="ALL" data-i18n="poolAll">Karışık</button>
+                  <button class="pill-btn" data-val="TR" data-i18n="poolTR">Süper Lig</button>
+                  <button class="pill-btn" data-val="EU" data-i18n="poolEU">Avrupa</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button id="btn-start-solo" class="btn-copper" style="width:100%;">BAŞLA</button>
+        </div>
+      </section>
+
+      <!-- EKRAN 3: 2 KİŞİLİK KURULUM -->
+      <section id="screen-2p-setup" class="screen">
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 16px;">
+          <button class="btn-icon" id="btn-2p-setup-back" aria-label="Geri"></button>
+          <h2 id="p2-setup-title" class="hud-text" style="font-size:19px; font-weight:700; margin:0;">2 KİŞİLİK</h2>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-icon sound-toggle-btn" aria-label="Ses"></button>
+            <button class="btn-icon settings-open-btn" aria-label="Ayarlar"></button>
+          </div>
+        </div>
+
+        <div style="flex:1; padding:6px 16px 20px; display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div>
+              <div id="p2-lbl-match" class="section-label">EŞLEŞME TÜRÜ</div>
+              <div class="card" style="padding:10px;">
+                <div class="pill-grid" style="grid-template-columns:1fr 1fr;" data-p2-opt="matchType">
+                  <button class="pill-btn active" data-val="club_club" data-i18n="clubClub">KULÜP × KULÜP</button>
+                  <button class="pill-btn" data-val="club_country" data-i18n="clubCountry">KULÜP × ÜLKE</button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div id="p2-lbl-time" class="section-label">TUR SÜRESİ</div>
+              <div class="card" style="padding:10px;">
+                <div class="pill-grid" style="grid-template-columns:repeat(4,1fr);" data-p2-opt="time">
+                  <button class="pill-btn" data-val="5" data-i18n="t5">5 SN</button>
+                  <button class="pill-btn active" data-val="12" data-i18n="t12">12 SN</button>
+                  <button class="pill-btn" data-val="15" data-i18n="t15">15 SN</button>
+                  <button class="pill-btn" data-val="0" data-i18n="tInf">SÜRESİZ</button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div id="p2-lbl-pool" class="section-label">LİG HAVUZU</div>
+              <div class="card" style="padding:10px;">
+                <div class="pill-grid" style="grid-template-columns:repeat(3,1fr);" data-p2-opt="pool">
+                  <button class="pill-btn active" data-val="ALL" data-i18n="poolAll">Karışık</button>
+                  <button class="pill-btn" data-val="TR" data-i18n="poolTR">Süper Lig</button>
+                  <button class="pill-btn" data-val="EU" data-i18n="poolEU">Avrupa</button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div id="p2-lbl-target" class="section-label">HEDEF SKOR</div>
+              <div class="card" style="padding:10px;">
+                <div class="pill-grid" style="grid-template-columns:repeat(3,1fr);" data-p2-opt="target">
+                  <button class="pill-btn active" data-val="3">3</button>
+                  <button class="pill-btn" data-val="5">5</button>
+                  <button class="pill-btn" data-val="7">7</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button id="btn-start-2p" class="btn-copper" style="width:100%;">BAŞLA</button>
+        </div>
+      </section>
+
+      <!-- EKRAN 4: SOLO OYUN -->
+      <section id="screen-solo" class="screen">
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 14px 8px; gap:6px;">
+          <button class="btn-icon" id="btn-solo-exit" style="width:38px; height:38px;" aria-label="Menüye Dön"></button>
+          <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap; justify-content:center;">
+            <span class="badge badge-copper" id="solo-score-badge">0 Puan</span>
+            <span class="badge" id="solo-streak-badge">Seri: 0</span>
+            <span class="badge" id="solo-lives-wrap" style="gap:3px;"></span>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button class="btn-icon sound-toggle-btn" style="width:38px; height:38px;" aria-label="Ses"></button>
+            <button class="btn-icon settings-open-btn" style="width:38px; height:38px;" aria-label="Ayarlar"></button>
+          </div>
+        </div>
+
+        <div style="padding:0 16px 10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:700; margin-bottom:5px;">
+            <span id="solo-round-label" class="hud-sub">TUR 1</span>
+            <span id="solo-time-text" class="hud-text">12.0 sn</span>
+          </div>
+          <div class="timer-track">
+            <div id="solo-timer-fill" class="timer-fill"></div>
+          </div>
+        </div>
+
+        <div class="scroll-y" style="flex:1; display:flex; flex-direction:column; gap:12px; padding-bottom:18px;">
+          <div class="matchup-box">
+            <div id="solo-left-card" class="entity-card"></div>
+            <div class="x-badge">×</div>
+            <div id="solo-right-card" class="entity-card"></div>
+          </div>
+
+          <div id="solo-actions-row" style="padding:0 16px; display:flex; flex-direction:column; gap:8px;">
+            <div style="display:flex; gap:8px;">
+              <button id="btn-solo-hint" class="btn-white" style="flex:1;"></button>
+              <button id="btn-solo-pass" class="btn-white" style="flex:1;"></button>
+            </div>
+            <div id="solo-hint-box" class="card hidden" style="padding:10px 14px; font-size:13px; font-weight:600; color:var(--petrol); text-align:center; line-height:1.4; border-left:4px solid var(--copper);"></div>
+          </div>
+
+          <div id="solo-mcq-area" style="padding:0 16px; display:flex; flex-direction:column; gap:9px;"></div>
+
+          <div id="solo-type-area" class="hidden" style="padding:0 16px; display:flex; flex-direction:column; gap:8px;">
+            <div style="display:flex; gap:8px;">
+              <input id="solo-type-input" type="text" placeholder="Futbolcu adı yaz..." style="flex:1; height:48px; border-radius:14px; border:1px solid var(--border); background:var(--glass-strong); color:var(--petrol); font-family:'Rubik',sans-serif; font-size:15px; font-weight:600; padding:0 14px; outline:none;" />
+              <button id="btn-solo-submit" class="btn-copper" style="min-height:48px; padding:0 18px;">GÖNDER</button>
+            </div>
+            <div id="solo-type-status" class="hidden" style="text-align:center; font-size:13px; font-weight:800; padding:6px 12px; border-radius:12px;"></div>
+            <div id="solo-ac-list" class="ac-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- EKRAN 5: 2 KİŞİLİK OYUN -->
+      <section id="screen-2p" class="screen">
+        <div id="p2-zone-top" class="p-zone"></div>
+        <div class="center-strip">
+          <button class="btn-icon" id="btn-2p-exit" style="width:32px; height:32px; border-radius:10px;" aria-label="Menüye Dön"></button>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span id="p2-strip-round" class="hud-sub" style="font-size:11px; font-weight:800;">T1</span>
+            <span id="p2-strip-score" class="hud-text" style="font-size:15px; font-weight:800; letter-spacing:0.04em;">0 - 0</span>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button class="btn-icon sound-toggle-btn" style="width:32px; height:32px; border-radius:10px;" aria-label="Ses"></button>
+            <button class="btn-icon settings-open-btn" style="width:32px; height:32px; border-radius:10px;" aria-label="Ayarlar"></button>
+          </div>
+        </div>
+        <div id="p1-zone-bot" class="p-zone"></div>
+      </section>
+
+      <!-- EKRAN 6: SOLO SONUÇ -->
+      <section id="screen-solo-over" class="screen">
+        <div class="scroll-y" style="flex:1; padding:24px 18px; display:flex; flex-direction:column; gap:14px;">
+          <div class="card" style="padding:22px 18px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:10px;">
+            <div id="over-trophy-wrap" style="color:var(--copper);"></div>
+            <div id="over-new-record" class="badge badge-copper hidden">YENİ REKOR!</div>
+            <div id="over-total-lbl" style="font-size:13px; font-weight:700; color:var(--muted);">TOPLAM PUAN</div>
+            <div id="over-score" style="font-size:46px; font-weight:800; color:var(--petrol); line-height:1;">0</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; width:100%; margin-top:6px;">
+              <div class="card-soft" style="padding:10px;">
+                <div id="over-streak" style="font-size:20px; font-weight:800; color:var(--copper);">0</div>
+                <div id="over-streak-lbl" style="font-size:11px; font-weight:700; color:var(--muted);">EN İYİ SERİ</div>
+              </div>
+              <div class="card-soft" style="padding:10px;">
+                <div id="over-correct" style="font-size:20px; font-weight:800; color:var(--petrol);">0/0</div>
+                <div id="over-correct-lbl" style="font-size:11px; font-weight:700; color:var(--muted);">DOĞRU TUR</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="over-history" style="display:flex; flex-direction:column; gap:6px;"></div>
+
+          <div style="display:flex; gap:10px; margin-top:auto;">
+            <button id="btn-over-menu" class="btn-white" style="flex:1; min-height:50px;">MENÜ</button>
+            <button id="btn-over-retry" class="btn-copper" style="flex:2; min-height:50px;">TEKRAR OYNA</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    // ==================== 1. İKONLAR ====================
+    var ICONS = {
+      back: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>',
+      arrowR: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>',
+      info: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+      gear: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.66.09 1.24.53 1.51 1.15.05.12.08.25.08.38V11a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+      soundOn: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
+      soundOff: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22.5" y1="8.5" x2="15.5" y2="15.5" stroke="#FF6B63" stroke-width="2.8"/><line x1="15.5" y1="8.5" x2="22.5" y2="15.5" stroke="#FF6B63" stroke-width="2.8"/></svg>',
+      bulb: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg>',
+      skip: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>',
+      shield: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+      flag: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>',
+      check: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+      cross: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+      lock: '<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+      trophy: '<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
+      heartFull: '<svg width="14" height="14" viewBox="0 0 24 24" fill="#C46A3B" stroke="#C46A3B" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+      heartEmpty: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9BB0B6" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>'
+    };
+
+    // ==================== 2. 82 KULÜP (TEKİL & TELİFSİZ ÖZEL KALKANLAR) ====================
+    var CLUBS = {
+      // SÜPER LİG & TÜRKİYE (21)
+      BJK: { code: "BJK", name: "Beşiktaş",        reg: "TR", c1: "#181C20", c2: "#FFFFFF", pat: "vstripe" },
+      GS:  { code: "GS",  name: "Galatasaray",     reg: "TR", c1: "#A90432", c2: "#FDB912", pat: "split" },
+      FB:  { code: "FB",  name: "Fenerbahçe",      reg: "TR", c1: "#002D72", c2: "#FFED00", pat: "vstripe" },
+      TS:  { code: "TS",  name: "Trabzonspor",     reg: "TR", c1: "#721431", c2: "#4AA8E6", pat: "vstripe" },
+      IBF: { code: "IBF", name: "Başakşehir",      reg: "TR", c1: "#1A325C", c2: "#F36F21", pat: "diag" },
+      ADS: { code: "ADS", name: "Adana Demir",     reg: "TR", c1: "#0D2B52", c2: "#47B5FF", pat: "vstripe" },
+      BUR: { code: "BUR", name: "Bursaspor",       reg: "TR", c1: "#007A3D", c2: "#FFFFFF", pat: "sash" },
+      ESK: { code: "ESK", name: "Eskişehirspor",   reg: "TR", c1: "#1A1A1A", c2: "#D91E2A", pat: "vstripe" },
+      KOC: { code: "KOC", name: "Kocaelispor",     reg: "TR", c1: "#007A3D", c2: "#18181B", pat: "vstripe" },
+      GZT: { code: "GZT", name: "Göztepe",         reg: "TR", c1: "#E30613", c2: "#FFD100", pat: "split" },
+      SIV: { code: "SIV", name: "Sivasspor",       reg: "TR", c1: "#D91E2A", c2: "#FFFFFF", pat: "sash" },
+      KAS: { code: "KAS", name: "Kasımpaşa",       reg: "TR", c1: "#003B73", c2: "#FFFFFF", pat: "diag" },
+      ANT: { code: "ANT", name: "Antalyaspor",     reg: "TR", c1: "#D91E2A", c2: "#FFFFFF", pat: "centerbar" },
+      KON: { code: "KON", name: "Konyaspor",       reg: "TR", c1: "#007A3D", c2: "#FFFFFF", pat: "vstripe" },
+      SAM: { code: "SAM", name: "Samsunspor",      reg: "TR", c1: "#C8102E", c2: "#FFFFFF", pat: "split" },
+      KAY: { code: "KAY", name: "Kayserispor",     reg: "TR", c1: "#E30613", c2: "#FDB912", pat: "diag" },
+      GEN: { code: "GEN", name: "Gençlerbirliği",  reg: "TR", c1: "#C8102E", c2: "#18181B", pat: "vstripe" },
+      ANK: { code: "ANK", name: "Ankaragücü",      reg: "TR", c1: "#FDB912", c2: "#003893", pat: "vstripe" },
+      KRG: { code: "KRG", name: "Karagümrük",      reg: "TR", c1: "#18181B", c2: "#C8102E", pat: "split" },
+      RIZ: { code: "RIZ", name: "Rizespor",        reg: "TR", c1: "#007A3D", c2: "#0055A5", pat: "split" },
+      SAK: { code: "SAK", name: "Sakaryaspor",     reg: "TR", c1: "#007A3D", c2: "#18181B", pat: "vstripe" },
+
+      // İNGİLTERE (19)
+      MUN: { code: "MUN", name: "Man United",      reg: "EU", c1: "#DA291C", c2: "#FBE122", pat: "split" },
+      MCI: { code: "MCI", name: "Man City",        reg: "EU", c1: "#6CABDD", c2: "#1C2C5B", pat: "diag" },
+      LIV: { code: "LIV", name: "Liverpool",       reg: "EU", c1: "#C8102E", c2: "#F6EB61", pat: "centerbar" },
+      CHE: { code: "CHE", name: "Chelsea",         reg: "EU", c1: "#034694", c2: "#FFFFFF", pat: "centerbar" },
+      ARS: { code: "ARS", name: "Arsenal",         reg: "EU", c1: "#EF0107", c2: "#FFFFFF", pat: "split" },
+      TOT: { code: "TOT", name: "Tottenham",       reg: "EU", c1: "#FFFFFF", c2: "#132257", pat: "centerbar" },
+      AVL: { code: "AVL", name: "Aston Villa",     reg: "EU", c1: "#670E36", c2: "#95BFE5", pat: "split" },
+      NEW: { code: "NEW", name: "Newcastle",       reg: "EU", c1: "#1A1A1A", c2: "#FFFFFF", pat: "vstripe" },
+      WHU: { code: "WHU", name: "West Ham",        reg: "EU", c1: "#7A263A", c2: "#1BB1E7", pat: "chevron" },
+      LEI: { code: "LEI", name: "Leicester",       reg: "EU", c1: "#003090", c2: "#FDBE11", pat: "diag" },
+      EVE: { code: "EVE", name: "Everton",         reg: "EU", c1: "#003399", c2: "#FFFFFF", pat: "centerbar" },
+      WOL: { code: "WOL", name: "Wolves",          reg: "EU", c1: "#FDB913", c2: "#231F20", pat: "chevron" },
+      BHA: { code: "BHA", name: "Brighton",        reg: "EU", c1: "#0057B8", c2: "#FFFFFF", pat: "vstripe" },
+      CRY: { code: "CRY", name: "Crystal Palace",  reg: "EU", c1: "#1B458F", c2: "#C4122E", pat: "vstripe" },
+      FUL: { code: "FUL", name: "Fulham",          reg: "EU", c1: "#FFFFFF", c2: "#18181B", pat: "centerbar" },
+      LEE: { code: "LEE", name: "Leeds United",    reg: "EU", c1: "#FFFFFF", c2: "#1D428A", pat: "diag" },
+      NFO: { code: "NFO", name: "Nottm Forest",    reg: "EU", c1: "#DD0000", c2: "#FFFFFF", pat: "split" },
+      SOU: { code: "SOU", name: "Southampton",     reg: "EU", c1: "#D71920", c2: "#FFFFFF", pat: "vstripe" },
+      SUN: { code: "SUN", name: "Sunderland",      reg: "EU", c1: "#EB172B", c2: "#FFFFFF", pat: "vstripe" },
+
+      // İSPANYA (8)
+      RMA: { code: "RMA", name: "Real Madrid",     reg: "EU", c1: "#F4F6F9", c2: "#D4A017", pat: "sash" },
+      BAR: { code: "BAR", name: "Barcelona",       reg: "EU", c1: "#004D98", c2: "#A50044", pat: "vstripe" },
+      ATM: { code: "ATM", name: "Atletico Madrid", reg: "EU", c1: "#CB3524", c2: "#272E61", pat: "vstripe" },
+      SEV: { code: "SEV", name: "Sevilla",         reg: "EU", c1: "#FFFFFF", c2: "#D4002A", pat: "sash" },
+      VAL: { code: "VAL", name: "Valencia",        reg: "EU", c1: "#FFFFFF", c2: "#F37021", pat: "chevron" },
+      VIL: { code: "VIL", name: "Villarreal",      reg: "EU", c1: "#FFE114", c2: "#005187", pat: "centerbar" },
+      BET: { code: "BET", name: "Real Betis",      reg: "EU", c1: "#00954C", c2: "#FFFFFF", pat: "vstripe" },
+      RSO: { code: "RSO", name: "Real Sociedad",   reg: "EU", c1: "#0067B1", c2: "#FFFFFF", pat: "vstripe" },
+
+      // İTALYA (9)
+      JUV: { code: "JUV", name: "Juventus",        reg: "EU", c1: "#181C20", c2: "#FFFFFF", pat: "vstripe" },
+      MIL: { code: "MIL", name: "AC Milan",        reg: "EU", c1: "#C81421", c2: "#18181B", pat: "vstripe" },
+      INT: { code: "INT", name: "Inter",           reg: "EU", c1: "#010E80", c2: "#3B97D3", pat: "vstripe" },
+      NAP: { code: "NAP", name: "Napoli",          reg: "EU", c1: "#0087D1", c2: "#FFFFFF", pat: "centerbar" },
+      ROM: { code: "ROM", name: "Roma",            reg: "EU", c1: "#8E1F2F", c2: "#F0BC42", pat: "split" },
+      LAZ: { code: "LAZ", name: "Lazio",           reg: "EU", c1: "#87D8F7", c2: "#1A325C", pat: "chevron" },
+      FIO: { code: "FIO", name: "Fiorentina",      reg: "EU", c1: "#482D8C", c2: "#FFFFFF", pat: "sash" },
+      ATA: { code: "ATA", name: "Atalanta",        reg: "EU", c1: "#1E71B8", c2: "#18181B", pat: "vstripe" },
+      PAR: { code: "PAR", name: "Parma",           reg: "EU", c1: "#FFFFFF", c2: "#18181B", pat: "cross" },
+
+      // ALMANYA (6)
+      BAY: { code: "BAY", name: "Bayern Münih",    reg: "EU", c1: "#DC052D", c2: "#0066B2", pat: "diag" },
+      DOR: { code: "DOR", name: "Dortmund",        reg: "EU", c1: "#FDE100", c2: "#18181B", pat: "centerbar" },
+      LEV: { code: "LEV", name: "Leverkusen",      reg: "EU", c1: "#E32221", c2: "#18181B", pat: "diag" },
+      RBL: { code: "RBL", name: "RB Leipzig",      reg: "EU", c1: "#DD0741", c2: "#1E293B", pat: "sash" },
+      S04: { code: "S04", name: "Schalke 04",      reg: "EU", c1: "#004D9D", c2: "#FFFFFF", pat: "centerbar" },
+      HSV: { code: "HSV", name: "Hamburg",         reg: "EU", c1: "#0A4D9B", c2: "#FFFFFF", pat: "centerbar" },
+
+      // FRANSA (5)
+      PSG: { code: "PSG", name: "PSG",             reg: "EU", c1: "#004170", c2: "#DA291C", pat: "centerbar" },
+      LYO: { code: "LYO", name: "Lyon",            reg: "EU", c1: "#FFFFFF", c2: "#1B428A", pat: "sash" },
+      OM:  { code: "OM",  name: "Marsilya",        reg: "EU", c1: "#2FA7D8", c2: "#FFFFFF", pat: "split" },
+      MON: { code: "MON", name: "Monaco",          reg: "EU", c1: "#E30613", c2: "#FFFFFF", pat: "split" },
+      LIL: { code: "LIL", name: "Lille",           reg: "EU", c1: "#D91E2A", c2: "#1A325C", pat: "chevron" },
+
+      // DİĞER AVRUPA / ŞAMPİYONLAR LİGİ KLASİKLERİ / DÜNYA (14)
+      BEN: { code: "BEN", name: "Benfica",         reg: "EU", c1: "#D91E2A", c2: "#FFFFFF", pat: "chevron" },
+      POR: { code: "POR", name: "Porto",           reg: "EU", c1: "#003893", c2: "#FFFFFF", pat: "vstripe" },
+      SCP: { code: "SCP", name: "Sporting CP",     reg: "EU", c1: "#006644", c2: "#FFFFFF", pat: "vstripe" },
+      AJA: { code: "AJA", name: "Ajax",            reg: "EU", c1: "#FFFFFF", c2: "#D2122E", pat: "centerbar" },
+      PSV: { code: "PSV", name: "PSV",             reg: "EU", c1: "#ED1C24", c2: "#FFFFFF", pat: "vstripe" },
+      FEY: { code: "FEY", name: "Feyenoord",       reg: "EU", c1: "#D91E2A", c2: "#FFFFFF", pat: "split" },
+      SHK: { code: "SHK", name: "Shakhtar",        reg: "EU", c1: "#FF6600", c2: "#18181B", pat: "vstripe" },
+      CEL: { code: "CEL", name: "Celtic",          reg: "EU", c1: "#008751", c2: "#FFFFFF", pat: "vstripe" },
+      RAN: { code: "RAN", name: "Rangers",         reg: "EU", c1: "#005CAB", c2: "#FFFFFF", pat: "diag" },
+      NAS: { code: "NAS", name: "Al-Nassr",        reg: "EU", c1: "#FFCC00", c2: "#003893", pat: "split" },
+      HIL: { code: "HIL", name: "Al-Hilal",        reg: "EU", c1: "#0055A5", c2: "#FFFFFF", pat: "centerbar" },
+      MIA: { code: "MIA", name: "Inter Miami",     reg: "EU", c1: "#F7B5CD", c2: "#18181B", pat: "centerbar" },
+      FLA: { code: "FLA", name: "Flamengo",        reg: "EU", c1: "#C8102E", c2: "#18181B", pat: "vstripe" },
+      RIV: { code: "RIV", name: "River Plate",     reg: "EU", c1: "#FFFFFF", c2: "#D91E2A", pat: "sash" }
+    };
+
+    var COUNTRIES = {
+      TR: "Türkiye", BR: "Brezilya", AR: "Arjantin", FR: "Fransa", PT: "Portekiz",
+      ES: "İspanya", DE: "Almanya", IT: "İtalya", NL: "Hollanda", EN: "İngiltere",
+      BE: "Belçika", HR: "Hırvatistan", RS: "Sırbistan", UY: "Uruguay", CO: "Kolombiya",
+      NG: "Nijerya", SN: "Senegal", CI: "Fildişi Sahili", CM: "Kamerun", GH: "Gana",
+      EG: "Mısır", MA: "Fas", DZ: "Cezayir", SE: "İsveç", NO: "Norveç",
+      PL: "Polonya", DK: "Danimarka", AT: "Avusturya", CH: "İsviçre", KR: "Güney Kore",
+      WL: "Galler", AM: "Ermenistan", BA: "Bosna Hersek", SK: "Slovakya", CL: "Şili",
+      GA: "Gabon", RO: "Romanya", HU: "Macaristan", BG: "Bulgaristan", CZ: "Çekya",
+      GR: "Yunanistan", PY: "Paraguay", EC: "Ekvador", MX: "Meksika", JP: "Japonya",
+      CA: "Kanada", AU: "Avustralya", PE: "Peru", TG: "Togo", MK: "K. Makedonya",
+      CD: "Kongo DC", ME: "Karadağ", GN: "Gine", CV: "Yeşil Burun", SCO: "İskoçya"
+    };
+
+    var shieldUid = 0;
+    function shieldSVG(club, size) {
+      size = size || 52;
+      var c1 = club.c1, c2 = club.c2, pat = club.pat || "split", code = club.code;
+      var clipId = "sh_" + code + "_" + (++shieldUid);
+      var inner = '<rect x="0" y="0" width="64" height="64" fill="' + c1 + '"/>';
+      if (pat === "vstripe") {
+        inner += '<rect x="14" y="0" width="11" height="64" fill="' + c2 + '"/><rect x="39" y="0" width="11" height="64" fill="' + c2 + '"/>';
+      } else if (pat === "split") {
+        inner += '<rect x="32" y="0" width="32" height="64" fill="' + c2 + '"/>';
+      } else if (pat === "diag") {
+        inner += '<polygon points="0,64 64,0 64,64" fill="' + c2 + '"/>';
+      } else if (pat === "sash") {
+        inner += '<polygon points="0,54 54,0 64,0 64,12 12,64 0,64" fill="' + c2 + '"/>';
+      } else if (pat === "chevron") {
+        inner += '<polygon points="0,28 32,48 64,28 64,42 32,62 0,42" fill="' + c2 + '"/>';
+      } else if (pat === "centerbar") {
+        inner += '<rect x="23" y="0" width="18" height="64" fill="' + c2 + '"/>';
+      } else if (pat === "cross") {
+        inner += '<rect x="25" y="0" width="14" height="64" fill="' + c2 + '"/><rect x="0" y="22" width="64" height="14" fill="' + c2 + '"/>';
+      }
+      return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">'
+        + '<defs><clipPath id="' + clipId + '"><path d="M32 7L52 15V29.5C52 42.4 43.2 51.8 32 55.8C20.8 51.8 12 42.4 12 29.5V15L32 7Z"/></clipPath></defs>'
+        + '<path d="M32 3.5L56.5 13V30C56.5 45.2 46 56.2 32 60.8C18 56.2 7.5 45.2 7.5 30V13L32 3.5Z" fill="#0B2229" stroke="#C9D6DC" stroke-width="2.2"/>'
+        + '<g clip-path="url(#' + clipId + ')">' + inner + '<rect x="0" y="0" width="64" height="24" fill="#FFFFFF" fill-opacity="0.16"/></g>'
+        + '<path d="M32 7L52 15V29.5C52 42.4 43.2 51.8 32 55.8C20.8 51.8 12 42.4 12 29.5V15L32 7Z" stroke="rgba(255,255,255,0.55)" stroke-width="1.2"/>'
+        + '<rect x="13" y="23.5" width="38" height="17" rx="5.5" fill="rgba(10,24,30,0.9)" stroke="rgba(255,255,255,0.35)" stroke-width="1"/>'
+        + '<text x="32" y="35.6" text-anchor="middle" fill="#FFFFFF" font-family="Rubik,sans-serif" font-size="11.5" font-weight="800" letter-spacing="0.4">' + code + '</text>'
+        + '</svg>';
+    }
+
+    function flagSVG(code, w, h) {
+      w = w || 44; h = h || 30;
+      var maps = {
+        TR: '<rect width="30" height="20" fill="#E30A17"/><circle cx="12" cy="10" r="4.5" fill="#fff"/><circle cx="13.4" cy="10" r="3.6" fill="#E30A17"/>',
+        BR: '<rect width="30" height="20" fill="#009B3A"/><polygon points="15,2 27,10 15,18 3,10" fill="#FEDF00"/><circle cx="15" cy="10" r="4" fill="#002776"/>',
+        AR: '<rect width="30" height="6.7" fill="#74ACDF"/><rect y="6.7" width="30" height="6.6" fill="#fff"/><rect y="13.3" width="30" height="6.7" fill="#74ACDF"/><circle cx="15" cy="10" r="2.2" fill="#F6B40E"/>',
+        FR: '<rect width="10" height="20" fill="#002395"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ED2939"/>',
+        DE: '<rect width="30" height="6.7" fill="#18181B"/><rect y="6.7" width="30" height="6.6" fill="#DD0000"/><rect y="13.3" width="30" height="6.7" fill="#FFCE00"/>',
+        EN: '<rect width="30" height="20" fill="#fff"/><rect x="13" width="4" height="20" fill="#CE1124"/><rect y="8" width="30" height="4" fill="#CE1124"/>',
+        ES: '<rect width="30" height="5" fill="#AA151B"/><rect y="5" width="30" height="10" fill="#F1BF00"/><rect y="15" width="30" height="5" fill="#AA151B"/>',
+        IT: '<rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#CE2B37"/>',
+        PT: '<rect width="12" height="20" fill="#006600"/><rect x="12" width="18" height="20" fill="#FF0000"/><circle cx="12" cy="10" r="3.4" fill="#FFCC00"/>',
+        NL: '<rect width="30" height="6.7" fill="#AE1C28"/><rect y="6.7" width="30" height="6.6" fill="#fff"/><rect y="13.3" width="30" height="6.7" fill="#21468B"/>',
+        BE: '<rect width="10" height="20" fill="#18181B"/><rect x="10" width="10" height="20" fill="#FAE042"/><rect x="20" width="10" height="20" fill="#ED2939"/>',
+        HR: '<rect width="30" height="6.7" fill="#FF0000"/><rect y="6.7" width="30" height="6.6" fill="#fff"/><rect y="13.3" width="30" height="6.7" fill="#171796"/>',
+        UY: '<rect width="30" height="20" fill="#fff"/><rect y="4" width="30" height="2.4" fill="#0038A8"/><rect y="10" width="30" height="2.4" fill="#0038A8"/><rect width="10" height="10" fill="#fff"/><circle cx="5" cy="5" r="2.6" fill="#FCD116"/>',
+        CO: '<rect width="30" height="10" fill="#FCD116"/><rect y="10" width="30" height="5" fill="#003893"/><rect y="15" width="30" height="5" fill="#CE1126"/>',
+        NO: '<rect width="30" height="20" fill="#BA0C2F"/><rect x="8" width="6" height="20" fill="#fff"/><rect y="7" width="30" height="6" fill="#fff"/><rect x="9.5" width="3" height="20" fill="#00205B"/><rect y="8.5" width="30" height="3" fill="#00205B"/>',
+        SE: '<rect width="30" height="20" fill="#006AA7"/><rect x="9" width="4" height="20" fill="#FECC00"/><rect y="8" width="30" height="4" fill="#FECC00"/>',
+        PL: '<rect width="30" height="10" fill="#fff"/><rect y="10" width="30" height="10" fill="#DC143C"/>',
+        NG: '<rect width="10" height="20" fill="#008751"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#008751"/>',
+        CI: '<rect width="10" height="20" fill="#F77F00"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#009E60"/>',
+        SN: '<rect width="10" height="20" fill="#00853F"/><rect x="10" width="10" height="20" fill="#FDEF42"/><rect x="20" width="10" height="20" fill="#E31B23"/>',
+        EG: '<rect width="30" height="6.7" fill="#CE1126"/><rect y="6.7" width="30" height="6.6" fill="#fff"/><rect y="13.3" width="30" height="6.7" fill="#18181B"/>',
+        MA: '<rect width="30" height="20" fill="#C1272D"/><circle cx="15" cy="10" r="3.6" fill="none" stroke="#006233" stroke-width="1.5"/>',
+        DZ: '<rect width="15" height="20" fill="#006233"/><rect x="15" width="15" height="20" fill="#fff"/><circle cx="15" cy="10" r="4" fill="#D21034"/><circle cx="16.4" cy="10" r="3.2" fill="#fff"/>',
+        CM: '<rect width="10" height="20" fill="#007A5E"/><rect x="10" width="10" height="20" fill="#CE1126"/><rect x="20" width="10" height="20" fill="#FCD116"/>',
+        KR: '<rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="4.8" fill="#CD2E3A"/>',
+        CL: '<rect width="30" height="10" fill="#fff"/><rect y="10" width="30" height="10" fill="#D52B1E"/><rect width="10" height="10" fill="#0039A6"/>',
+        BA: '<rect width="30" height="20" fill="#002395"/><polygon points="7,0 24,0 24,20" fill="#FECB00"/>',
+        RS: '<rect width="30" height="6.7" fill="#C6363C"/><rect y="6.7" width="30" height="6.6" fill="#0C4076"/><rect y="13.3" width="30" height="6.7" fill="#fff"/>',
+        DK: '<rect width="30" height="20" fill="#C60C30"/><rect x="9" width="3.5" height="20" fill="#fff"/><rect y="8.2" width="30" height="3.6" fill="#fff"/>',
+        CH: '<rect width="30" height="20" fill="#D52B1E"/><rect x="13" y="4" width="4" height="12" fill="#fff"/><rect x="9" y="8" width="12" height="4" fill="#fff"/>',
+        AT: '<rect width="30" height="6.7" fill="#ED2939"/><rect y="6.7" width="30" height="6.6" fill="#fff"/><rect y="13.3" width="30" height="6.7" fill="#ED2939"/>',
+        RO: '<rect width="10" height="20" fill="#002B7F"/><rect x="10" width="10" height="20" fill="#FCD116"/><rect x="20" width="10" height="20" fill="#CE1126"/>',
+        HU: '<rect width="30" height="6.7" fill="#CE2939"/><rect y="6.7" width="30" height="6.6" fill="#fff"/><rect y="13.3" width="30" height="6.7" fill="#477050"/>',
+        CZ: '<rect width="30" height="10" fill="#fff"/><rect y="10" width="30" height="10" fill="#D7141A"/><polygon points="0,0 13,10 0,20" fill="#11457E"/>',
+        BG: '<rect width="30" height="6.7" fill="#fff"/><rect y="6.7" width="30" height="6.6" fill="#00966E"/><rect y="13.3" width="30" height="6.7" fill="#D62612"/>',
+        JP: '<rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="5" fill="#BC002D"/>',
+        GH: '<rect width="30" height="6.7" fill="#CE1126"/><rect y="6.7" width="30" height="6.6" fill="#FCD116"/><rect y="13.3" width="30" height="6.7" fill="#006B3F"/>',
+        GA: '<rect width="30" height="6.7" fill="#009E60"/><rect y="6.7" width="30" height="6.6" fill="#FCD116"/><rect y="13.3" width="30" height="6.7" fill="#3A75C4"/>',
+        SCO: '<rect width="30" height="20" fill="#005EB8"/><line x1="0" y1="0" x2="30" y2="20" stroke="#fff" stroke-width="3.6"/><line x1="30" y1="0" x2="0" y2="20" stroke="#fff" stroke-width="3.6"/>'
+      };
+      var inner = maps[code] || '<rect width="30" height="20" fill="#0E4D5B"/><text x="15" y="13.5" text-anchor="middle" fill="#fff" font-size="8.5" font-family="Rubik,sans-serif" font-weight="700">' + code + '</text>';
+      return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 30 20" xmlns="http://www.w3.org/2000/svg" style="border-radius:4px; border:1px solid #DCE4E8; flex-shrink:0;">' + inner + '</svg>';
+    }
+
+    // ==================== 3. DOĞRULANMIŞ FUTBOLCU VERİ TABANI ====================
+    var RAW_PLAYERS = [
+      // Süper Lig & Avrupa Devleri Kesişimleri
+      ["Zlatan Ibrahimović", "SE", ["AJA","JUV","INT","BAR","MIL","PSG","MUN"], "Akrobatik voleleri ve özgüvenli sözleriyle tanınan dev golcü."],
+      ["Álvaro Morata", "ES", ["RMA","JUV","CHE","ATM","MIL","GS"], "Birçok Avrupa devinde ve Türkiye'de forma giymiş hareketli santrafor."],
+      ["Alexis Sánchez", "CL", ["BAR","ARS","MUN","INT","OM"], "Yüksek enerjisi ve dar alan çalımlarıyla öne çıkan kanat forvet."],
+      ["Wesley Sneijder", "NL", ["AJA","RMA","INT","GS"], "Ceza sahası dışından sert şutlarıyla ünlü oyun kurucu."],
+      ["Arda Turan", "TR", ["GS","ATM","BAR","IBF"], "Top saklama becerisi yüksek, İspanya'da kupa kaldıran orta saha."],
+      ["Emre Belözoğlu", "TR", ["GS","INT","NEW","FB","IBF"], "Sol ayağıyla oyunu yönlendiren hırçın merkez orta saha."],
+      ["Burak Yılmaz", "TR", ["BJK","FB","TS","GS"], "Süper Lig'de dört büyüklerin tamamında forma giyen golcü."],
+      ["Hakan Çalhanoğlu", "TR", ["HSV","LEV","MIL","INT"], "Duran topları ve uzak mesafe frikikleriyle tanınan maestro."],
+      ["Mauro Icardi", "AR", ["INT","PSG","GS"], "Ceza sahası içi tek vuruş bitiriciliğiyle ünlü santrafor."],
+      ["Victor Osimhen", "NG", ["LIL","NAP","GS"], "Patlayıcı hızı ve yüksek sıçrayışıyla korkulan maskeli golcü."],
+      ["Edin Džeko", "BA", ["MCI","ROM","INT","FB"], "Sırtı dönük oyun ve hava toplarında usta tecrübeli santrafor."],
+      ["Dušan Tadić", "RS", ["SOU","AJA","FB"], "Oyun görüşü ve asist rekorlarıyla öne çıkan sol ayaklı lider."],
+      ["Pepe", "PT", ["POR","RMA","BJK"], "Sert müdahaleleri ve bitmeyen hırsıyla tanınan stoper."],
+      ["Ricardo Quaresma", "PT", ["SCP","BAR","INT","POR","CHE","BJK","KAS"], "Trivela ortaları ve şık çalımlarıyla tribünleri coşturan kanat."],
+      ["Anderson Talisca", "BR", ["BEN","BJK","NAS","FB"], "Uzun boyuna rağmen etkili frikikleriyle bilinen solak 10 numara."],
+      ["Ángel Di María", "AR", ["BEN","RMA","MUN","PSG","JUV"], "Büyük finallerde attığı kritik gollerle hatırlanan solak yıldız."],
+      ["James Rodríguez", "CO", ["POR","MON","RMA","BAY","EVE"], "Dünya Kupası gol krallığıyla parlayan sol ayaklı 10 numara."],
+      ["Radamel Falcao", "CO", ["POR","ATM","MON","MUN","CHE","GS"], "Ceza sahasında çok etkili, hava toplarında uzman golcü."],
+      ["Edinson Cavani", "UY", ["NAP","PSG","MUN","VAL"], "Durmaksızın pres yapan ve son vuruşları keskin golcü."],
+      ["Arturo Vidal", "CL", ["LEV","JUV","BAY","BAR","INT","FLA"], "İki ceza sahası arası bitmeyen enerjisiyle savaşan orta saha."],
+      ["Paul Pogba", "FR", ["MUN","JUV"], "Uzun bacakları ve uzak paslarıyla fark yaratan dünya şampiyonu."],
+      ["Antoine Griezmann", "FR", ["RSO","ATM","BAR"], "Hem golcü hem oyun kurucu rolünü üstlenen çalışkan solak yıldız."],
+      ["João Cancelo", "PT", ["BEN","VAL","INT","JUV","MCI","BAY","BAR","HIL"], "İçe kat eden oyun kurucu bek rolünün modern temsilcisi."],
+      ["Pierre-Emerick Aubameyang", "GA", ["MIL","DOR","ARS","BAR","CHE","OM"], "Sürati ve takla sevinçleriyle bilinen tehlikeli santrafor."],
+      ["Memphis Depay", "NL", ["PSV","MUN","LYO","BAR","ATM"], "Güçlü fiziği ve duran top vuruşlarıyla öne çıkan hücumcu."],
+      ["Henrikh Mkhitaryan", "AM", ["SHK","DOR","MUN","ARS","ROM","INT"], "İki ayağını da etkili kullanan zeki hücum orta sahası."],
+      ["Romelu Lukaku", "BE", ["CHE","EVE","MUN","INT","ROM","NAP"], "Patlayıcı gücü ve sol ayağıyla savunmaları yıpratan santrafor."],
+      ["Raheem Sterling", "EN", ["LIV","MCI","CHE","ARS"], "Kısa adımlı driplingleri ve arka direk koşularıyla bilinen kanat."],
+      ["Kai Havertz", "DE", ["LEV","CHE","ARS"], "Sakin bitiriciliği ve joker hücum rolüyle öne çıkan solak oyuncu."],
+      ["Mohamed Salah", "EG", ["CHE","FIO","ROM","LIV"], "Sağ kanattan içe kat edip uzak köşeye bıraktığı şutlarla ünlü."],
+      ["Kevin De Bruyne", "BE", ["CHE","MCI"], "Milimetrik orta ve ara paslarıyla Avrupa'nın en üretken ismi."],
+      ["Eden Hazard", "BE", ["LIL","CHE","RMA"], "Alçak ağırlık merkezi ve çalımlarıyla savunmaları dağıtan yıldız."],
+      ["Luka Modrić", "HR", ["TOT","RMA"], "Dış ayak pasları ve sonsuz oyun aklıyla Altın Top kazanmış efsane."],
+      ["Toni Kroos", "DE", ["BAY","LEV","RMA"], "Neredeyse hatasız pas yüzdesi ve oyun temposu kontrolüyle ünlü."],
+      ["Robert Lewandowski", "PL", ["DOR","BAY","BAR"], "Her türlü vuruş tekniğine sahip, gol rekorları kıran santrafor."],
+      ["Cristiano Ronaldo", "PT", ["SCP","MUN","RMA","JUV","NAS"], "Hava hakimiyeti, atletizmi ve gol rekorlarıyla tarihe geçen ikon."],
+      ["Lionel Messi", "AR", ["BAR","PSG","MIA"], "Dar alan top sürme, frikik ve oyun zekasıyla zirveye çıkan efsane."],
+      ["Neymar", "BR", ["BAR","PSG","HIL"], "Gösterişli çalımları ve yaratıcılığıyla tanınan yıldız."],
+      ["Karim Benzema", "FR", ["LYO","RMA"], "Bağlantı oyunu ve kritik Şampiyonlar Ligi golleriyle Altın Top sahibi."],
+      ["Gareth Bale", "WL", ["SOU","TOT","RMA"], "İnanılmaz sprint hızı ve final röveşatasıyla unutulmayan solak."],
+      ["Sergio Ramos", "ES", ["SEV","RMA","PSG"], "90. dakika kafa golleri ve liderliğiyle efsaneleşen stoper."],
+      ["Samuel Eto'o", "CM", ["RMA","BAR","INT","CHE","EVE","ANT","KON"], "Üst üste üç Şampiyonlar Ligi zaferi yaşayan korkusuz golcü."],
+      ["Didier Drogba", "CI", ["OM","CHE","GS"], "Büyük maçların ve kafa vuruşlarının korkusuz golcüsü."],
+      ["Roberto Carlos", "BR", ["INT","RMA","FB"], "Mermi gibi frikikleri ve bitmeyen bindirmeleriyle ünlü sol bek."],
+      ["Ronaldinho", "BR", ["PSG","BAR","MIL","FLA"], "Gülümseyerek yaptığı çalımlarla futbolu sanata çeviren büyücü."],
+      ["Kaká", "BR", ["MIL","RMA"], "Zarif ve durdurulamaz orta saha deparlarıyla Altın Top kazanan yıldız."],
+      ["Andrea Pirlo", "IT", ["INT","MIL","JUV"], "Derin oyun kurucu rolünün tanımını yazan sakin maestro."],
+      ["Gianluigi Buffon", "IT", ["PAR","JUV","PSG"], "Çeyrek asırlık kariyeriyle kalede devleşen efsane."],
+      ["N'Golo Kanté", "FR", ["LEI","CHE"], "Bitmeyen enerjisiyle orta sahada her yerde biten oyuncu."],
+      ["Riyad Mahrez", "DZ", ["LEI","MCI"], "Yumuşak ilk dokunuşu ve içe çekip solla vuruşuyla ünlü kanat."],
+      ["Luis Suárez", "UY", ["AJA","LIV","BAR","ATM","MIA"], "Savaşçı ruhu ve inanılmaz bitiriciliğiyle Altın Ayakkabı sahibi."],
+      ["Sadio Mané", "SN", ["SOU","LIV","BAY","NAS"], "Müthiş presi, hızı ve kritik golleriyle tanınan yıldız."],
+      ["Mario Balotelli", "IT", ["INT","MCI","MIL","LIV","OM","ADS"], "Güçlü şutları ve öngörülemez tavırlarıyla tanınan forvet."],
+      ["Nani", "PT", ["SCP","MUN","FB","VAL","LAZ","ADS"], "Hızlı kanat driplingleri ve takla sevinçleriyle bilinen oyuncu."],
+      ["Mesut Özil", "DE", ["S04","RMA","ARS","FB","IBF"], "Oyun görüşü ve yumuşak ilk dokunuşuyla ünlü 10 numara."],
+      ["Demba Ba", "SN", ["WHU","NEW","CHE","BJK","IBF"], "Ceza sahasındaki soğukkanlı bitiriciliğiyle sevilen forvet."],
+      ["Gaël Clichy", "FR", ["ARS","MCI","IBF"], "Sürati ve istikrarıyla şampiyonluklar yaşayan sol bek."],
+      ["Edin Višća", "BA", ["IBF","TS"], "Süper Lig'de asist ve gol istikrarıyla rekorlar kıran kanat."],
+      ["Cengiz Ünder", "TR", ["IBF","ROM","LEI","OM","FB","BJK"], "Sağ kanattan sol ayağıyla uzak köşeye vurduğu şutlarla tanınır."],
+      ["Arda Güler", "TR", ["FB","RMA"], "Dar alan tekniği ve sol ayağıyla erken yaşta Avrupa devine giden yetenek."],
+      ["Caner Erkin", "TR", ["GS","FB","BJK","IBF","KRG"], "Sol ayağıyla yaptığı kavisli ortalarla bilinen hırslı bek."],
+      ["Tuncay Şanlı", "TR", ["SAK","FB","BUR"], "Mücadeleci ruhu ve kritik golleriyle sevilen hücumcu."],
+      ["Sergen Yalçın", "TR", ["BJK","GS","FB","TS","ESK"], "Türk futbolunun en yetenekli sol ayaklarından biri olarak anılır."],
+      ["Hakan Şükür", "TR", ["SAK","BUR","GS","INT","PAR"], "Hava toplarındaki üstünlüğüyle rekorlar kıran milli golcü."],
+      ["Selçuk İnan", "TR", ["TS","GS"], "Frikik golleri ve pas istikrarıyla ünlü merkez orta saha."],
+      ["Ciro Immobile", "IT", ["JUV","DOR","SEV","LAZ","BJK"], "İtalya'da gol krallığı rekorlarına ortak olan hareketli forvet."],
+      ["Miralem Pjanić", "BA", ["LYO","ROM","JUV","BAR","BJK"], "Duran top ustalığı ve zarif paslarıyla tanınan oyun kurucu."],
+      ["Gedson Fernandes", "PT", ["BEN","TOT","GS","RIZ","BJK"], "Orta sahada koşu mesafesi ve top çalmalarıyla öne çıkar."],
+      ["Rafa Silva", "PT", ["BEN","BJK"], "Hızlı driplingleri ve ani hızlanmalarıyla tehlikeli hücumcu."],
+      ["Vincent Aboubakar", "CM", ["POR","BJK"], "Güçlü şutları ve soğukkanlı çalımlarıyla sevilen golcü."],
+      ["Michy Batshuayi", "BE", ["OM","CHE","DOR","VAL","CRY","BJK","FB","GS"], "İstanbul'un üç büyüklerinde de forma giyen golcü."],
+      ["Fernando Muslera", "UY", ["LAZ","GS"], "Süper Lig'de uzun yıllar kupa kaldıran efsane kaleci."],
+      ["Hakim Ziyech", "MA", ["AJA","CHE","GS"], "Sol ayağıyla kavisli ortalar ve uzak şutlar çıkaran sihirbaz."],
+      ["Lucas Torreira", "UY", ["ARS","ATM","FIO","GS"], "Alçak ağırlık merkezi ve bitmeyen presiyle orta sahanın dinamosu."],
+      ["Dries Mertens", "BE", ["PSV","NAP","GS"], "Kısa boyuna rağmen ceza sahası dışı şutları ve gol rekorlarıyla ünlü."],
+      ["Davinson Sánchez", "CO", ["AJA","TOT","GS"], "Hızlı müdahaleleri ve atletik yapısıyla öne çıkan stoper."],
+      ["Franck Ribéry", "FR", ["GS","OM","BAY","FIO"], "Çalımları ve temposuyla kanatta fırtına estiren efsane kanat."],
+      ["Robin van Persie", "NL", ["FEY","ARS","MUN","FB"], "Sol ayağıyla attığı zarif volelerle hatırlanan golcü."],
+      ["Dirk Kuyt", "NL", ["FEY","LIV","FB"], "Bitmeyen enerjisi ve kritik maç golleriyle taraftarın sevgilisi."],
+      ["Nicolas Anelka", "FR", ["PSG","ARS","RMA","LIV","MCI","FB","CHE","JUV"], "Avrupa'nın en çok dev kulüp gezen soğukkanlı forvetlerinden."],
+      ["Kim Min-jae", "KR", ["FB","NAP","BAY"], "Hızı, gücü ve öne çıkışlarıyla öne çıkan stoper."],
+      ["Youssef En-Nesyri", "MA", ["SEV","FB"], "Yüksek sıçrama ve kafa golü becerisiyle öne çıkan forvet."],
+      ["Marek Hamšík", "SK", ["NAP","TS"], "İkonik saç stili ve oyun zekasıyla kulüp efsanesi olan lider."],
+      ["Alexander Sørloth", "NO", ["CRY","TS","RBL","RSO","VIL","ATM"], "Güçlü fiziği ve son vuruşlarıyla gol krallığı yaşayan dev santrafor."],
+      ["Nicolas Pépé", "CI", ["LIL","ARS","TS","VIL"], "Sol ayağıyla içe kat edip şut arayan patlayıcı kanat."],
+      ["Erling Haaland", "NO", ["DOR","MCI"], "Robotik bitiriciliği ve durdurulamaz sprintleriyle gol makinesi."],
+      ["Jude Bellingham", "EN", ["DOR","RMA"], "Genç yaşta orta saha liderliği ve son dakika golleriyle parladı."],
+      ["Thibaut Courtois", "BE", ["ATM","CHE","RMA"], "Dev kanat açıklığı ve final kurtarışlarıyla duvar gibi kaleci."],
+      ["Xabi Alonso", "ES", ["RSO","LIV","RMA","BAY"], "Adrese teslim uzun paslarıyla oyunun yönünü değiştiren usta."],
+      ["Arjen Robben", "NL", ["PSV","CHE","RMA","BAY"], "Sağdan içe çekip solla uzak köşeye bıraktığı şut herkesçe bilinir."],
+      ["Clarence Seedorf", "NL", ["AJA","RMA","INT","MIL"], "Üç farklı kulüple Şampiyonlar Ligi kazanan tek futbolcu."],
+      ["Thierry Henry", "FR", ["MON","JUV","ARS","BAR"], "Sol kanattan içe kat edip uzak direği bulan efsane."],
+      ["Harry Kane", "EN", ["LEI","TOT","BAY"], "Hem oyun kurucu hem kusursuz bitirici rolündeki gol makinesi."],
+      ["Son Heung-min", "KR", ["HSV","LEV","TOT"], "İki ayağını da eşit kullanan hızlı hücumcu."],
+      ["Declan Rice", "EN", ["WHU","ARS"], "Orta sahada dinamizmi ve top çalmalarıyla lider oyuncu."],
+      ["João Félix", "PT", ["BEN","ATM","CHE","BAR","MIL"], "Zarif top kontrolüyle genç yaşta büyük bonservis gören yetenek."],
+      ["Alisson Becker", "BR", ["ROM","LIV"], "Bire birdeki başarısı ve kafa golüyle hatırlanan kaleci."],
+      ["Philippe Coutinho", "BR", ["INT","LIV","BAR","BAY","AVL"], "Soldan içe çekip uzak köşeye bıraktığı şutlarıyla ünlü."],
+      ["Diego Maradona", "AR", ["BAR","NAP","SEV"], "Napoli'yi tek başına zirveye taşıyan tarihin en büyük efsanelerinden."],
+
+      // Süper Lig Özel & Anadolu Kulüpleri
+      ["Gökhan Töre", "TR", ["CHE","HSV","BJK","WHU","ADS"], "Güçlü çalımları ve sol ayağıyla tanınan kanat oyuncusu."],
+      ["Olcay Şahan", "TR", ["BJK","TS"], "Enerjisi ve arka direk koşularıyla sevilen kanat."],
+      ["Oğuzhan Özyakup", "TR", ["ARS","BJK"], "İnce ara pasları ve soğukkanlılığıyla parlayan orta saha."],
+      ["Bafétimbi Gomis", "FR", ["LYO","OM","GS"], "Aslan pençesi gol sevinciyle bilinen güçlü santrafor."],
+      ["Emre Akbaba", "TR", ["GS","ADS"], "Ceza sahasına geç koşularıyla gol bulan solak orta saha."],
+      ["Kerem Aktürkoğlu", "TR", ["GS","BEN"], "Ani koşuları ve ceza sahası içi bitiriciliğiyle yükselen kanat."],
+      ["Sacha Boey", "FR", ["GS","BAY"], "Atletizmi ve ikili mücadele gücüyle öne çıkan sağ bek."],
+      ["Alex Telles", "BR", ["GS","INT","POR","MUN","SEV","NAS"], "Etkili sol ayak ortalarıyla tanınan hücumcu sol bek."],
+      ["Sofyan Amrabat", "MA", ["FEY","FIO","MUN","FB"], "Pres gücü ve savunma önü sertliğiyle tanınan orta saha."],
+      ["Allan Saint-Maximin", "FR", ["MON","NEW","FB"], "Patlayıcı çalımları ve tekniğiyle öne çıkan kanat."],
+      ["Yunus Akgün", "TR", ["GS","ADS","LEI"], "Solak driplingleri ve ara paslarıyla yükselen kanat."],
+      ["Henry Onyekuru", "NG", ["EVE","MON","GS","ADS"], "Savunma arkası sprintleriyle şampiyonluk katkısı veren kanat."],
+      ["Badou Ndiaye", "SN", ["GS","TS","ADS"], "İki yönlü koşu gücüyle tanınan merkez orta saha."],
+      ["Jonas Svensson", "NO", ["ADS","BJK"], "İstikrarlı savunma disipliniyle öne çıkan sağ bek."],
+      ["Benjamin Stambouli", "FR", ["TOT","PSG","S04","ADS"], "Savunma önü pas temposuyla bilinen Fransız orta saha."],
+      ["Samet Akaydin", "TR", ["ADS","FB","RIZ"], "Hava toplarındaki sertliğiyle öne çıkan milli stoper."],
+      ["Younès Belhanda", "MA", ["MON","GS","ADS"], "Tempo ve paslarıyla 10 numara."],
+      ["Sofiane Feghouli", "DZ", ["VAL","WHU","GS","KRG"], "İçe kat eden vuruşlarıyla şampiyonluk yaşayan kanat."],
+      ["Ryan Babel", "NL", ["AJA","LIV","BJK","GS","FUL"], "Uzaktan şutları ve çok yönlülüğüyle kanat."],
+      ["Wout Weghorst", "NL", ["MUN","BJK","AJA"], "Fizik gücü ve presiyle santrafor."],
+      ["Cenk Tosun", "TR", ["GZT","BJK","EVE","FB"], "Ceza sahası bitiriciliği ve kafa golleriyle tanınır."],
+      ["Gökhan Gönül", "TR", ["GEN","FB","BJK","RIZ"], "Bindirmeleriyle efsaneleşen sağ bek."],
+      ["Mehmet Topal", "TR", ["GS","VAL","FB","IBF"], "Savunma önü süpürücülüğüyle örümcek lakaplı oyuncu."],
+      ["Volkan Demirel", "TR", ["FB"], "Uzun yıllar kalede güven veren efsane."],
+      ["Alex de Souza", "BR", ["FB"], "Skor katkısı ve oyun aklıyla heykel dikilen 10 numara."],
+      ["Diego Lugano", "UY", ["FB","PSG"], "Sertliği ve liderliğiyle savunma simgesi."],
+      ["Gheorghe Hagi", "RO", ["RMA","BAR","GS"], "Sol ayağı ve vizyonuyla unutulmaz maestro."],
+      ["Mario Jardel", "BR", ["POR","GS"], "Ceza sahası içi bitiriciliğiyle gol makinesi."],
+      ["İrfan Can Kahveci", "TR", ["GEN","IBF","FB"], "Sol ayağı ve duran toplarıyla öne çıkan hücumcu."],
+      ["Mert Hakan Yandaş", "TR", ["SIV","FB"], "Enerjisi ve hırsıyla merkez orta saha."],
+      ["İsmail Yüksek", "TR", ["FB"], "Top kapma ve koşu mesafesiyle milli orta saha."],
+      ["Ferdi Kadıoğlu", "TR", ["FB","BHA"], "İki yönlü bek/orta saha dinamizmiyle parladı."],
+      ["Abdülkerim Bardakcı", "TR", ["KON","GS"], "Oyun kuran ve duran toplarda etkili stoper."],
+      ["Kaan Ayhan", "TR", ["S04","GS"], "Savunma ve orta saha jokeri olarak güven veren isim."],
+      ["Mert Günok", "TR", ["FB","BUR","IBF","BJK"], "Kritik kurtarışlarıyla şampiyonluk yaşayan kaleci."],
+      ["Uğurcan Çakır", "TR", ["TS"], "Refleksleri ve liderliğiyle kalede güven veren isim."],
+      ["Emre Mor", "TR", ["DOR","GS","FB","KRG"], "Ani çalımlarıyla dikkat çeken solak hücumcu."],
+      ["Dorukhan Toköz", "TR", ["ESK","BJK","TS","ADS"], "Orta sahada koşu gücüyle bilinen isim."],
+      ["Salih Uçan", "TR", ["FB","ROM","IBF","BJK"], "Pas kalitesiyle merkez orta saha."],
+      ["Ozan Tufan", "TR", ["BUR","FB","TS"], "Şutları ve çok yönlülüğüyle orta saha."],
+      ["Serdar Aziz", "TR", ["BUR","GS","FB"], "İkili mücadele sertliğiyle stoper."],
+      ["Volkan Şen", "TR", ["BUR","TS","FB","KON","ADS"], "Hızlı çalımlarıyla kanat oyuncusu."],
+      ["Necati Ateş", "TR", ["GS","ANT","ESK","KAY"], "Bitiriciliğiyle Süper Lig'de iz bırakan forvet."],
+      ["Umut Bulut", "TR", ["ANK","TS","GS","KAY"], "Bitmeyen presiyle forvet."],
+      ["Deniz Türüç", "TR", ["KAY","FB","IBF"], "Duran toplarıyla tanınan solak orta saha."],
+      ["Yasin Öztekin", "TR", ["DOR","GEN","KAY","TS","GS","GZT","SIV","SAM"], "Çalışkan sol kanat."],
+      ["Eren Elmalı", "TR", ["KAS","TS","GS"], "Dinamik sol bek."],
+      ["İsmail Köybaşı", "TR", ["BJK","FB","RIZ","GZT"], "Sol bek oyuncusu."],
+      ["Atiba Hutchinson", "CA", ["PSV","BJK"], "Profesyonelliği ve istikrarıyla kulüp ikonu."],
+      ["Domagoj Vida", "HR", ["LEV","BJK"], "Hava topları ve hırsıyla stoper."],
+      ["Josef de Souza", "BR", ["POR","FB","BJK"], "İki yönlü çalışkan orta saha."],
+      ["José Sosa", "AR", ["BAY","ATM","MIL","BJK","TS","FB"], "Pas kalitesiyle kaptan orta saha."],
+      ["Trezeguet", "EG", ["KAS","AVL","IBF","TS"], "Koşuları ve bitiriciliğiyle kanat."],
+      ["Hugo Rodallega", "CO", ["FUL","TS"], "Hava topları ve şutlarıyla forvet."],
+      ["Oscar Cardozo", "PY", ["BEN","TS"], "Sol ayak füzeleriyle golcü."],
+      ["Marc Bartra", "ES", ["BAR","DOR","BET","TS"], "Oyun kuran stoper."],
+      ["Stefan Savić", "ME", ["MCI","FIO","ATM","TS"], "Tecrübeli stoper."],
+      ["Paul Onuachu", "NG", ["SOU","TS"], "Boyu ve kafa vuruşlarıyla santrafor."],
+      ["Fred", "BR", ["SHK","MUN","FB"], "Bitmeyen enerjisiyle iki yönlü orta saha."],
+      ["Filip Kostić", "RS", ["HSV","JUV","FB"], "Sol çizgi ortalarıyla tehlikeli kanat bek."],
+      ["Enner Valencia", "EC", ["WHU","EVE","FB"], "Hızı ve bitiriciliğiyle forvet."],
+      ["Diego Ribas", "BR", ["POR","JUV","ATM","FB"], "Tekniğiyle bilinen 10 numara."],
+      ["Pierre van Hooijdonk", "NL", ["CEL","NFO","FEY","FB"], "Frikik golleriyle unutulmaz santrafor."],
+      ["Mateja Kežman", "RS", ["PSV","CHE","ATM","PSG","FB"], "Ceza sahası içi bitiriciliğiyle forvet."],
+      ["Simon Kjær", "DK", ["ROM","LIL","FB","SEV","ATA","MIL"], "Liderliği ve soğukkanlılığıyla stoper."],
+      ["Bruno Alves", "PT", ["POR","FB"], "Sert müdahaleleriyle stoper."],
+      ["Raul Meireles", "PT", ["POR","LIV","CHE","FB"], "Uzaktan şutları ve enerjisiyle orta saha."],
+      ["Ryan Donk", "NL", ["KAS","GS"], "Hava hakimiyetiyle stoper/orta saha."],
+      ["Mario Lemina", "GA", ["OM","JUV","SOU","GS","WOL"], "Top taşıma ve gücüyle orta saha."],
+      ["Garry Rodrigues", "CV", ["GS","FB","ANK"], "Hızıyla kanat oyuncusu."],
+      ["Emmanuel Eboué", "CI", ["ARS","GS"], "Enerjisiyle sağ bek/kanat."],
+      ["Milan Baroš", "CZ", ["LIV","AVL","LYO","GS","ANT"], "Gol krallığı yaşayan santrafor."],
+      ["Harry Kewell", "AU", ["LEE","LIV","GS"], "Tekniğiyle hücumcu."],
+      ["Lucas Podolski", "DE", ["BAY","ARS","INT","GS","ANT"], "Sert sol ayağıyla golcü."],
+      ["Alex Oxlade-Chamberlain", "EN", ["SOU","ARS","LIV","BJK"], "Patlayıcı orta saha."],
+      ["Kevin-Prince Boateng", "GH", ["TOT","DOR","MIL","S04","BAR","FIO","BJK"], "Farklı liglerde iz bırakan çok yönlü orta saha."],
+      ["Dele Alli", "EN", ["TOT","EVE","BJK"], "Ceza sahasına geç koşularıyla bir dönem parlayan orta saha."],
+      ["Alpay Özalan", "TR", ["BJK","FB","AVL"], "Sertliğiyle milli stoper."],
+      ["Mariano", "BR", ["SEV","GS"], "Sağ bek bindirmeleriyle öne çıkan isim."],
+      ["Eren Derdiyok", "CH", ["LEV","GS","GZT","ANK"], "Fizikli ve hava toplarında etkili forvet."],
+      ["Sinan Gümüş", "TR", ["GS","FB","ANT"], "Sol ayak vuruşlarıyla kanat."],
+      ["Elano", "BR", ["SHK","MCI","GS"], "Duran toplarıyla orta saha."],
+      ["Aurelien Chedjou", "CM", ["LIL","GS","IBF","BUR"], "Atletik stoper."],
+
+      // Avrupa Yıldızları & Efsaneler
+      ["Carlos Tévez", "AR", ["WHU","MUN","MCI","JUV"], "Savaşçı oyun tarzı ve iki Manchester devinde oynamasıyla bilinir."],
+      ["Javier Mascherano", "AR", ["WHU","LIV","BAR"], "Hırsı ve savunma sertliğiyle devleşen lider."],
+      ["Dominik Szoboszlai", "HU", ["RBL","LIV"], "Uzaktan sert şutları ve duran toplarıyla dikkat çeken orta saha."],
+      ["Christopher Nkunku", "FR", ["PSG","RBL","CHE"], "Çok yönlü hücum koşularıyla öne çıkan oyuncu."],
+      ["Timo Werner", "DE", ["RBL","CHE","TOT"], "Hızıyla savunma arkasına sarkmayı seven santrafor."],
+      ["Jordi Alba", "ES", ["VAL","BAR","MIA"], "Sol çizgi bindirmeleriyle gol pası üreten bek."],
+      ["Sergio Busquets", "ES", ["BAR","MIA"], "Tempo kontrolü ve soğukkanlılığıyla 6 numara tanımı."],
+      ["David Luiz", "BR", ["BEN","CHE","PSG","ARS"], "Oyun kuran stoper rolü ve frikikleriyle tanınır."],
+      ["Willian", "BR", ["SHK","CHE","ARS","FUL"], "Driplingleri ve çalışkanlığıyla kanatta fark yaratan isim."],
+      ["Pedro", "ES", ["BAR","CHE","ROM","LAZ"], "İki ayağını da kullanan, kupalar kazanmış hücumcu."],
+      ["Marcos Alonso", "ES", ["SUN","FIO","CHE","BAR"], "Duran topları ve hücumcu sol bek profiliyle bilinir."],
+      ["Mateo Kovačić", "HR", ["INT","RMA","CHE","MCI"], "Top taşıma becerisi yüksek merkez orta saha."],
+      ["Ivan Perišić", "HR", ["DOR","INT","BAY","TOT","PSV"], "İki kanatta da oynayabilen çalışkan kenar oyuncusu."],
+      ["Christian Eriksen", "DK", ["AJA","TOT","INT","MUN"], "Oyun görüşü ve duran toplarıyla tanınan 10 numara."],
+      ["Ross Barkley", "EN", ["EVE","CHE","AVL"], "Güçlü şutları ve top sürmesiyle öne çıkan orta saha."],
+      ["Theo Walcott", "EN", ["SOU","ARS","EVE"], "Yüksek sprint hızıyla hatırlanan sağ kanat."],
+      ["Aaron Ramsey", "WL", ["ARS","JUV","RAN"], "Kritik final golleriyle akıllarda kalan orta saha."],
+      ["Joe Hart", "EN", ["MCI","TOT","CEL"], "Refleksleri ve liderliğiyle bilinen kaleci."],
+      ["Kasper Schmeichel", "DK", ["MCI","LEE","LEI","CEL"], "Şampiyonluk hikâyesinin kaledeki kahramanı."],
+      ["Youri Tielemans", "BE", ["MON","LEI","AVL"], "Uzun pasları ve şutlarıyla öne çıkan merkez orta saha."],
+      ["James Maddison", "EN", ["LEI","TOT"], "Duran topları ve ara paslarıyla yaratıcı 10 numara."],
+      ["Kieran Trippier", "EN", ["TOT","ATM","NEW"], "Orta kalitesi ve duran toplarıyla öne çıkan sağ bek."],
+      ["Ademola Lookman", "NG", ["EVE","RBL","FUL","LEI","ATA"], "Bire bir çalımları ve final golleriyle yükselen hücumcu."],
+      ["Lucas Digne", "FR", ["LIL","PSG","ROM","BAR","EVE","AVL"], "Sol ayak ortalarıyla tehlikeli sol bek."],
+      ["Érik Lamela", "AR", ["RIV","ROM","TOT","SEV"], "Rabona golüyle unutulmayan mücadeleci hücumcu."],
+      ["Stephan El Shaarawy", "IT", ["MIL","MON","ROM"], "İçe kat eden çalımlarıyla tanınan kanat."],
+      ["Federico Chiesa", "IT", ["FIO","JUV","LIV"], "Patlayıcı hızı ve direkt oyunuyla öne çıkan kanat."],
+      ["Moise Kean", "IT", ["JUV","EVE","PSG","FIO"], "Fizik gücüyle ceza sahasında etkili forvet."],
+      ["Juan Cuadrado", "CO", ["FIO","CHE","JUV","INT","ATA"], "Sağ çizgide çok yönlü veteran oyuncu."],
+      ["Isco", "ES", ["VAL","RMA","SEV","BET"], "Dar alan tekniği ve bilek hareketleriyle tanınan 10 numara."],
+      ["Dani Ceballos", "ES", ["BET","RMA","ARS"], "Top tutma becerisiyle bilinen merkez orta saha."],
+      ["Pablo Sarabia", "ES", ["SEV","PSG","SCP","WOL"], "Sol ayağıyla hücumda çok yönlü isim."],
+      ["Éver Banega", "AR", ["VAL","ATM","SEV","INT"], "Oyun kurucu temposuyla Avrupa Ligi şampiyonu."],
+      ["Diego Forlán", "UY", ["MUN","VIL","ATM","INT"], "İki ayağıyla attığı füzelerle hatırlanan golcü."],
+      ["Fernando Torres", "ES", ["ATM","LIV","CHE","MIL"], "Çabukluğu ve bitiriciliğiyle döneme damga vuran santrafor."],
+      ["David Villa", "ES", ["VAL","BAR","ATM"], "Her iki ayağıyla kusursuz vuruşlar yapan golcü."],
+      ["Juan Mata", "ES", ["VAL","CHE","MUN"], "Sol ayağı ve ince paslarıyla sevilen oyun kurucu."],
+      ["Santi Cazorla", "ES", ["VIL","ARS"], "İki ayağını da aynı ustalıkla kullanan maestro."],
+      ["Wissam Ben Yedder", "FR", ["SEV","MON"], "Ceza sahası içi kıvraklığıyla golcü."],
+      ["Alexandre Lacazette", "FR", ["LYO","ARS"], "Bağlantı oyunu ve bitiriciliğiyle öne çıkan forvet."],
+      ["Corentin Tolisso", "FR", ["LYO","BAY"], "İki yönlü orta saha profiliyle tanınır."],
+      ["Xherdan Shaqiri", "CH", ["BAY","INT","LIV","LYO"], "Kısa boyu ve sert sol ayağıyla bilinen kanat."],
+      ["Julian Draxler", "DE", ["S04","PSG","BEN"], "Zarif top sürüşüyle öne çıkan hücumcu."],
+      ["Leon Goretzka", "DE", ["S04","BAY"], "Ceza sahasına koşuları ve fiziğiyle güçlü orta saha."],
+      ["Leroy Sané", "DE", ["S04","MCI","BAY"], "Açık alanda durdurulamaz sprintleriyle solak kanat."],
+      ["İlkay Gündoğan", "DE", ["DOR","MCI","BAR"], "Zamanlaması yüksek koşuları ve liderliğiyle orta saha."],
+      ["Mats Hummels", "DE", ["BAY","DOR","ROM"], "Oyun kuran ve kayarak müdahaleleriyle ünlü stoper."],
+      ["Mario Götze", "DE", ["DOR","BAY","PSV"], "Final golüyle tarihe geçen teknik orta saha."],
+      ["Virgil van Dijk", "NL", ["CEL","SOU","LIV"], "Hava hakimiyeti ve soğukkanlılığıyla lider stoper."],
+      ["Cody Gakpo", "NL", ["PSV","LIV"], "Kanattan içe kat edip bitiren hücumcu."],
+      ["Denzel Dumfries", "NL", ["PSV","INT"], "Sağ çizgide atletizmiyle öne çıkan bek."],
+      ["Matthijs de Ligt", "NL", ["AJA","JUV","BAY","MUN"], "Genç yaşta kaptanlık yapan güçlü stoper."],
+      ["Frenkie de Jong", "NL", ["AJA","BAR"], "Pres altından çıkışı ve paslarıyla merkez orta saha."],
+      ["Ryan Gravenberch", "NL", ["AJA","BAY","LIV"], "Uzun adımlı driplingleriyle yükselen orta saha."],
+      ["Steven Bergwijn", "NL", ["PSV","TOT","AJA"], "Hızlı kanat koşularıyla bilinen hücumcu."],
+      ["Luuk de Jong", "NL", ["SEV","BAR","PSV"], "Kafa golleri ve liderliğiyle tanınan santrafor."],
+      ["Daley Blind", "NL", ["AJA","MUN","BAY"], "Oyun zekası ve çok yönlülüğüyle savunmacı."],
+      ["Rúben Dias", "PT", ["BEN","MCI"], "Savunma organizasyonu ve sertliğiyle lider stoper."],
+      ["Bernardo Silva", "PT", ["BEN","MON","MCI"], "Top saklama ve çalışkanlığıyla solak maestro."],
+      ["Bruno Fernandes", "PT", ["SCP","MUN"], "Yaratıcılığı ve şutlarıyla takımın lokomotifi."],
+      ["Diogo Jota", "PT", ["POR","WOL","LIV"], "İki ayağıyla ceza sahasında tehlikeli hücumcu."],
+      ["Vitinha", "PT", ["POR","WOL","PSG"], "Kısa pas temposuyla oyunu yönlendiren orta saha."],
+      ["Gonçalo Ramos", "PT", ["BEN","PSG"], "Ceza sahası içi hareketliliğiyle golcü."],
+      ["André Silva", "PT", ["POR","MIL","SEV","RBL","RSO"], "Bitiriciliğiyle öne çıkan santrafor."],
+      ["Danilo Pereira", "PT", ["POR","PSG"], "Savunma önü sertliğiyle bilinen orta saha."],
+      ["Ederson", "BR", ["BEN","MCI"], "Ayak kalitesi ve uzun paslarıyla modern kaleci."],
+      ["Gabriel Jesus", "BR", ["MCI","ARS"], "Pres gücü ve çalışkanlığıyla öne çıkan forvet."],
+      ["Casemiro", "BR", ["RMA","POR","MUN"], "Top kesmeleri ve kritik kafa golleriyle 6 numara."],
+      ["Fabinho", "BR", ["MON","LIV"], "Zamanlamalı müdahaleleriyle orta saha sigortası."],
+      ["Lucas Moura", "BR", ["PSG","TOT"], "Yarı final hat-trick'iyle hafızalara kazınan kanat."],
+      ["Thiago Silva", "BR", ["POR","MIL","PSG","CHE"], "Zarafeti ve tecrübesiyle uzun yıllar zirvede kalan stoper."],
+      ["Marquinhos", "BR", ["ROM","PSG"], "Çok yönlü savunma lideri."],
+      ["Dani Alves", "BR", ["SEV","BAR","JUV","PSG"], "Kupa koleksiyonuyla tarihin en çok kupa kazanan beklerinden."],
+      ["Julián Álvarez", "AR", ["RIV","MCI","ATM"], "Presi ve çok yönlü bitiriciliğiyle dünya şampiyonu."],
+      ["Enzo Fernández", "AR", ["RIV","BEN","CHE"], "Uzun pasları ve temposuyla merkez orta saha."],
+      ["Alexis Mac Allister", "AR", ["BHA","LIV"], "Soğukkanlılığı ve şutlarıyla öne çıkan orta saha."],
+      ["Lisandro Martínez", "AR", ["AJA","MUN"], "Sertliği ve pas kalitesiyle savaşçı stoper."],
+      ["Paulo Dybala", "AR", ["JUV","ROM"], "Sol ayağı ve yaratıcılığıyla öne çıkan 10 numara."],
+      ["Gonzalo Higuaín", "AR", ["RIV","RMA","NAP","JUV","MIL","CHE"], "Ceza sahası içi soğukkanlılığıyla golcü."],
+      ["Sergio Agüero", "AR", ["ATM","MCI","BAR"], "Son saniye şampiyonluk golüyle efsaneleşen santrafor."],
+      ["Nicolás Otamendi", "AR", ["POR","VAL","MCI","BEN"], "Hava topları ve sertliğiyle deneyimli stoper."],
+      ["Emiliano Martínez", "AR", ["ARS","AVL"], "Penaltı kurtarışları ve psikolojik üstünlüğüyle kaleci."],
+      ["Kylian Mbappé", "FR", ["MON","PSG","RMA"], "İnanılmaz sürati ve bitiriciliğiyle çağın yıldızı."],
+      ["Aurélien Tchouaméni", "FR", ["MON","RMA"], "Fizik gücü ve paslarıyla defansif orta saha."],
+      ["Ousmane Dembélé", "FR", ["DOR","BAR","PSG"], "İki ayağıyla çalım atabilen patlayıcı kanat."],
+      ["Jules Koundé", "FR", ["SEV","BAR"], "Savunmada sağ bek ve stoper oynayabilen isim."],
+      ["William Saliba", "FR", ["OM","ARS"], "Soğukkanlılığı ve hızıyla elit stoper."],
+      ["Ibrahima Konaté", "FR", ["RBL","LIV"], "İkili mücadele gücüyle öne çıkan stoper."],
+      ["Randal Kolo Muani", "FR", ["PSG","JUV"], "Hızı ve sırtı dönük oyunuyla santrafor."],
+      ["Bastian Schweinsteiger", "DE", ["BAY","MUN"], "Liderliğiyle merkez orta saha."],
+      ["Manuel Neuer", "DE", ["S04","BAY"], "Libero kaleci rolünün zirvesi."],
+      ["David Alaba", "AT", ["BAY","RMA"], "Çok yönlü savunmacı ve duran top ustası."],
+      ["Kingsley Coman", "FR", ["PSG","JUV","BAY"], "Kritik final golleriyle kanat."],
+      ["Serge Gnabry", "DE", ["ARS","BAY"], "Şutlarıyla tehlikeli kanat."],
+      ["Joshua Kimmich", "DE", ["RBL","BAY"], "Pas temposu ve çok yönlülüğüyle lider."],
+      ["Lucas Hernández", "FR", ["ATM","BAY","PSG"], "Sert sol stoper/bek."],
+      ["Benjamin Pavard", "FR", ["LIL","BAY","INT"], "Vole golü ve savunma esnekliğiyle bek."],
+      ["Niklas Süle", "DE", ["BAY","DOR"], "Fizikli stoper."],
+      ["Jérôme Boateng", "DE", ["HSV","MCI","BAY","LYO"], "Uzun paslarıyla stoper."],
+      ["Mario Mandžukić", "HR", ["BAY","ATM","JUV","MIL"], "Pres ve kafa golleriyle santrafor."],
+      ["Park Ji-sung", "KR", ["PSV","MUN"], "Üç ciğerli joker orta saha."],
+      ["Shinji Kagawa", "JP", ["DOR","MUN","BJK"], "Dar alan paslarıyla 10 numara."],
+      ["Henrik Larsson", "SE", ["FEY","CEL","BAR","MUN"], "Zekası ve bitiriciliğiyle golcü."],
+      ["Ruud van Nistelrooy", "NL", ["PSV","MUN","RMA","HSV"], "Tek vuruş golcüsü."],
+      ["Wayne Rooney", "EN", ["EVE","MUN"], "Gücü ve vizyonuyla efsane."],
+      ["Rio Ferdinand", "EN", ["LEE","WHU","MUN"], "Zarafetle savunan stoper."],
+      ["Nemanja Vidić", "RS", ["MUN","INT"], "Korkusuz stoper."],
+      ["Patrice Evra", "FR", ["MON","MUN","JUV","OM"], "Sol bek lideri."],
+      ["Michael Carrick", "EN", ["WHU","TOT","MUN"], "Tempo ayarlayan 6 numara."],
+      ["Juan Sebastián Verón", "AR", ["PAR","LAZ","MUN","CHE","INT"], "Pas kalitesiyle orta saha."],
+      ["Dimitar Berbatov", "BG", ["LEV","TOT","MUN","FUL","MON"], "Kadife ilk dokunuşlu forvet."],
+      ["Javier Hernández", "MX", ["MUN","RMA","LEV","WHU","SEV"], "Altı pas golcüsü."],
+      ["Raphaël Varane", "FR", ["RMA","MUN"], "Hızlı ve kupalı stoper."],
+      ["Mason Mount", "EN", ["CHE","MUN"], "Pres gücüyle orta saha."],
+      ["Jadon Sancho", "EN", ["MCI","DOR","MUN","CHE"], "Çalımlarıyla kanat."],
+      ["Antony", "BR", ["AJA","MUN","BET"], "Solak kanat."],
+      ["André Onana", "CM", ["AJA","INT","MUN"], "Ayak oyunuyla kaleci."],
+      ["Noussair Mazraoui", "MA", ["AJA","BAY","MUN"], "Teknik bek."],
+      ["Manuel Ugarte", "UY", ["SCP","PSG","MUN"], "Top kapma odaklı orta saha."],
+      ["Joshua Zirkzee", "NL", ["BAY","PAR","MUN"], "Bağlantı oyunu güçlü forvet."],
+      ["Patrick Vieira", "FR", ["MIL","ARS","JUV","INT","MCI"], "Lider orta saha."],
+      ["Dennis Bergkamp", "NL", ["AJA","INT","ARS"], "İnce dokunuşlarıyla efsane."],
+      ["Robert Pirès", "FR", ["OM","ARS","VIL"], "Sol kanat maestosu."],
+      ["Fredrik Ljungberg", "SE", ["ARS","WHU"], "Koşularıyla kanat."],
+      ["Sol Campbell", "EN", ["TOT","ARS","NEW"], "Güçlü stoper."],
+      ["Ashley Cole", "EN", ["ARS","CHE","ROM"], "Dönemin en iyi sol beklerinden."],
+      ["Cesc Fàbregas", "ES", ["ARS","BAR","CHE","MON"], "Ara pas ustası."],
+      ["Samir Nasri", "FR", ["OM","ARS","MCI","SEV","WHU"], "Top tutan hücumcu."],
+      ["Emmanuel Adebayor", "TG", ["MON","ARS","MCI","TOT","RMA","IBF","KAY"], "Atletik golcü."],
+      ["Olivier Giroud", "FR", ["ARS","CHE","MIL","LIL"], "Sırtı dönük ve akrobatik golcü."],
+      ["Granit Xhaka", "CH", ["ARS","LEV"], "Sol ayak paslarıyla lider."],
+      ["Conor Gallagher", "EN", ["CRY","CHE","ATM"], "Bitmeyen presiyle orta saha."],
+      ["Cole Palmer", "EN", ["MCI","CHE"], "Soğukkanlı penaltı ve bitiricilikle yıldız."],
+      ["Yaya Touré", "CI", ["MON","BAR","MCI"], "Gücü ve şutlarıyla efsane orta saha."],
+      ["Vincent Kompany", "BE", ["HSV","MCI"], "Liderliği ve kritik şutuyla kaptan stoper."],
+      ["David Silva", "ES", ["VAL","MCI","RSO"], "Dar alan sihirbazı."],
+      ["Fernandinho", "BR", ["SHK","MCI"], "Orta sahada oyunun görünmeyen lideri."],
+      ["Kyle Walker", "EN", ["TOT","AVL","MCI","MIL"], "Hızıyla sağ bek."],
+      ["John Stones", "EN", ["EVE","MCI"], "Oyun kuran stoper/orta saha."],
+      ["Rodri", "ES", ["VIL","ATM","MCI"], "Tempo ve şutlarıyla Altın Top sahibi."],
+      ["Joško Gvardiol", "HR", ["RBL","MCI"], "Sol ayak stoper/bek."],
+      ["Darwin Núñez", "UY", ["BEN","LIV"], "Hareketli ve tehlikeli santrafor."],
+      ["Douglas Costa", "BR", ["SHK","BAY","JUV"], "Yüksek sürati ve bilek çalımlarıyla solak kanat."],
+
+      // Şampiyonlar Ligi & Alt Lig İkonik Kesişimler (FEY, SHK, SAK, SUN, PAR, HSV)
+      ["Orkun Kökçü", "TR", ["FEY","BEN","BJK"], "Duran topları ve uzak şutlarıyla tanınan milli orta saha."],
+      ["Stefan de Vrij", "NL", ["FEY","LAZ","INT"], "Pozisyon alma zekası yüksek Hollandalı stoper."],
+      ["Georginio Wijnaldum", "NL", ["FEY","PSV","NEW","LIV","PSG","ROM"], "Büyük maçlarda kritik goller atan dinamik orta saha."],
+      ["Aykut Kocaman", "TR", ["SAK","FB"], "Sakarya çıkışlı Fenerbahçe efsanesi golcü."],
+      ["Fabio Borini", "IT", ["CHE","PAR","ROM","LIV","SUN","MIL","KRG"], "Birçok dev lig ve Süper Lig'de iz bırakan hareketli forvet."],
+      ["Jeremain Lens", "NL", ["PSV","SUN","FB","BJK","KRG"], "Hızıyla çizgide fark yaratan Hollandalı kanat."],
+      ["Fabio Cannavaro", "IT", ["NAP","PAR","INT","JUV","RMA"], "Altın Top kazanan efsane İtalyan stoper."],
+      ["Hernán Crespo", "AR", ["RIV","PAR","LAZ","INT","CHE","MIL"], "Zarif bitiriciliğiyle İtalya ve İngiltere'de iz bırakan golcü."],
+      ["Lilian Thuram", "FR", ["MON","PAR","JUV","BAR"], "Hem sağ bek hem stoperde duvar olan dünya şampiyonu."]
+    ];
+
+    var PLAYERS = RAW_PLAYERS.map(function (r, idx) {
+      return { id: idx, name: r[0], country: r[1], clubs: r[2], hint: r[3] };
+    });
+
+    function buildPairs() {
+      var mapCC = {};
+      var mapCU = {};
+      for (var i = 0; i < PLAYERS.length; i++) {
+        var p = PLAYERS[i];
+        var cs = [];
+        for (var k = 0; k < p.clubs.length; k++) {
+          if (CLUBS[p.clubs[k]] && cs.indexOf(p.clubs[k]) === -1) cs.push(p.clubs[k]);
+        }
+        for (var a = 0; a < cs.length; a++) {
+          var keyCU = cs[a] + "|" + p.country;
+          if (!mapCU[keyCU]) mapCU[keyCU] = { club: cs[a], country: p.country, players: [] };
+          mapCU[keyCU].players.push(p);
+          for (var b = a + 1; b < cs.length; b++) {
+            var x = cs[a] < cs[b] ? cs[a] : cs[b];
+            var y = cs[a] < cs[b] ? cs[b] : cs[a];
+            var keyCC = x + "|" + y;
+            if (!mapCC[keyCC]) mapCC[keyCC] = { club1: x, club2: y, players: [] };
+            mapCC[keyCC].players.push(p);
+          }
+        }
+      }
+      return {
+        cc: Object.keys(mapCC).map(function (k) { return mapCC[k]; }),
+        cu: Object.keys(mapCU).map(function (k) { return mapCU[k]; })
+      };
+    }
+
+    var PAIR_DATA = buildPairs();
+    var ALL_CLUB_PAIRS = PAIR_DATA.cc;
+    var ALL_PAIRS = PAIR_DATA.cu;
+    var ALL_CLUB_KEYS = Object.keys(CLUBS);
+    var ALL_COUNTRY_KEYS = Object.keys(COUNTRIES);
+
+    // ==================== 4. ÇEVİRİLER (TR / EN) ====================
+    var I18N = {
+      tr: {
+        skipHint: "ATLAMAK İÇİN DOKUN",
+        bestScore: "REKOR", bestStreak: "EN İYİ SERİ", totalCorrect: "DOĞRU",
+        soloTitle: "TEK KİŞİLİK", soloSub: "Kendi rekorunu kır",
+        p2Title: "2 KİŞİLİK", p2Sub: "Aynı telefonda kapış",
+        about: "Hakkımızda", close: "KAPAT",
+        settings: "AYARLAR", music: "Arka Plan Müziği", musicVol: "Müzik Sesi",
+        sfx: "Efekt Sesleri", haptics: "Titreşim", showHint: "İpucu Düğmesini Göster",
+        language: "Dil", defaultTime: "Varsayılan Tur Süresi",
+        replayIntro: "Giriş Animasyonunu Tekrar Oynat",
+        resetStats: "İstatistikleri Sıfırla", resetConfirm: "Rekor ve seri silinsin mi?",
+        cancel: "Vazgeç", confirmReset: "Sıfırla",
+        matchType: "EŞLEŞME TÜRÜ", clubClub: "KULÜP × KULÜP", clubCountry: "KULÜP × ÜLKE",
+        answerMode: "CEVAP TÜRÜ", mcqMode: "4 ŞIKLI", typeMode: "İSİM YAZ",
+        roundTime: "TUR SÜRESİ", t5: "5 SN", t12: "12 SN", t15: "15 SN", tInf: "SÜRESİZ",
+        pool: "LİG HAVUZU", poolAll: "Karışık", poolTR: "Süper Lig", poolEU: "Avrupa",
+        targetScore: "HEDEF SKOR", start: "BAŞLA",
+        round: "TUR", scorePts: "Puan", streak: "Seri",
+        hint: "İpucu", pass: "Pas", submit: "GÖNDER",
+        typePlaceholder: "Futbolcu adı yaz...", select: "Seç",
+        newRecord: "YENİ REKOR!", totalScore: "TOPLAM PUAN",
+        correctRound: "DOĞRU TUR", menu: "MENÜ", retry: "TEKRAR OYNA",
+        clubTag: "KULÜP", countryTag: "ÜLKE",
+        player: "OYUNCU", pickReady: "Seçimin Hazır!", waitOpp: "Rakip bekleniyor...",
+        searchClub: "Kulüp ara...", tabAll: "Tümü", tabEU: "AVR",
+        varCheck: "VAR KONTROLÜ", varFail: "Ortak oyuncu yok! Yeniden seçin.", repick: "YENİDEN SEÇ",
+        youWin: "KAZANDIN!", matchOver: "MAÇ BİTTİ",
+        aboutCredit: "Çınar Games tarafından geliştirilmiştir.",
+        aboutClubs: "KULÜP", aboutPlayers: "FUTBOLCU",
+        aboutHowto: "<strong>Nasıl Oynanır?</strong><br/>Ortak kulüp veya milliyet kesişimlerini bul. 3'lü seride <strong>+200</strong>, 6'lı seride <strong>+300</strong> puan kazan.",
+        aboutData: "Süper Lig, Avrupa devleri ve birkaç ikonik Şampiyonlar Ligi / alt lig kulübü içerir; kayıtlar zamanla güncellenir.",
+        aboutLegal: "Kulüp armaları telifsiz özel vektör tasarımdır; resmi kulüp veya lig lisansı iddiası taşımaz.",
+        aboutSupport: "Destek:",
+        timeUnit: "sn", timeOutShort: "Süre Doldu", answerPrefix: "Doğru:"
+      },
+      en: {
+        skipHint: "TAP TO SKIP",
+        bestScore: "BEST", bestStreak: "BEST STREAK", totalCorrect: "CORRECT",
+        soloTitle: "SINGLE PLAYER", soloSub: "Beat your high score",
+        p2Title: "2 PLAYERS", p2Sub: "Play on the same phone",
+        about: "About", close: "CLOSE",
+        settings: "SETTINGS", music: "Background Music", musicVol: "Music Volume",
+        sfx: "Sound Effects", haptics: "Vibration", showHint: "Show Hint Button",
+        language: "Language", defaultTime: "Default Round Time",
+        replayIntro: "Replay Intro Animation",
+        resetStats: "Reset Statistics", resetConfirm: "Delete records & streak?",
+        cancel: "Cancel", confirmReset: "Reset",
+        matchType: "MATCHUP TYPE", clubClub: "CLUB × CLUB", clubCountry: "CLUB × NATION",
+        answerMode: "ANSWER MODE", mcqMode: "4 OPTIONS", typeMode: "TYPE NAME",
+        roundTime: "ROUND TIME", t5: "5 S", t12: "12 S", t15: "15 S", tInf: "NO LIMIT",
+        pool: "LEAGUE POOL", poolAll: "Mixed", poolTR: "Süper Lig", poolEU: "Europe",
+        targetScore: "TARGET SCORE", start: "START",
+        round: "ROUND", scorePts: "Pts", streak: "Streak",
+        hint: "Hint", pass: "Pass", submit: "SUBMIT",
+        typePlaceholder: "Type player name...", select: "Pick",
+        newRecord: "NEW RECORD!", totalScore: "TOTAL SCORE",
+        correctRound: "CORRECT", menu: "MENU", retry: "PLAY AGAIN",
+        clubTag: "CLUB", countryTag: "NATION",
+        player: "PLAYER", pickReady: "Pick Ready!", waitOpp: "Waiting for opponent...",
+        searchClub: "Search club...", tabAll: "All", tabEU: "EUR",
+        varCheck: "VAR CHECK", varFail: "No shared player! Pick again.", repick: "PICK AGAIN",
+        youWin: "YOU WIN!", matchOver: "MATCH OVER",
+        aboutCredit: "Developed by Çınar Games.",
+        aboutClubs: "CLUBS", aboutPlayers: "PLAYERS",
+        aboutHowto: "<strong>How to Play?</strong><br/>Find players matching both club &amp; nation. Earn <strong>+200</strong> at 3 streak, <strong>+300</strong> at 6 streak.",
+        aboutData: "Includes Süper Lig, European giants &amp; a few iconic UCL / lower-tier clubs; updated over time.",
+        aboutLegal: "Club shields are original royalty-free vector art; no official club or league affiliation is claimed.",
+        aboutSupport: "Support:",
+        timeUnit: "s", timeOutShort: "Time's Up", answerPrefix: "Answer:"
+      }
+    };
+
+    // ==================== 5. YARDIMCILAR, AYARLAR & SES MOTORU ====================
+    function normTR(s) {
+      return String(s || "")
+        .toLowerCase()
+        .replace(/ı/g, "i").replace(/İ/g, "i")
+        .replace(/ğ/g, "g").replace(/ü/g, "u")
+        .replace(/ş/g, "s").replace(/ö/g, "o").replace(/ç/g, "c")
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+    }
+
+    function shuffle(arr) {
+      if (!Array.isArray(arr)) return [];
+      var a = arr.slice();
+      for (var i = a.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+      }
+      return a;
+    }
+
+    function loadSettings() {
+      var def = { music: true, musicVol: 40, sfx: true, haptics: true, showHint: true, lang: "tr", defaultTime: 12 };
+      try {
+        var raw = localStorage.getItem("kesisim90_settings_v1");
+        if (raw) {
+          var p = JSON.parse(raw);
+          return {
+            music: typeof p.music === "boolean" ? p.music : def.music,
+            musicVol: typeof p.musicVol === "number" ? Math.min(100, Math.max(0, p.musicVol)) : def.musicVol,
+            sfx: typeof p.sfx === "boolean" ? p.sfx : def.sfx,
+            haptics: typeof p.haptics === "boolean" ? p.haptics : def.haptics,
+            showHint: typeof p.showHint === "boolean" ? p.showHint : def.showHint,
+            lang: (p.lang === "en" || p.lang === "tr") ? p.lang : def.lang,
+            defaultTime: [0, 5, 12, 15].indexOf(p.defaultTime) !== -1 ? p.defaultTime : def.defaultTime
+          };
+        }
+      } catch (e) {}
+      return def;
+    }
+
+    function saveSettings() {
+      try { localStorage.setItem("kesisim90_settings_v1", JSON.stringify(settings)); } catch (e) {}
+    }
+
+    function loadStats() {
+      try {
+        var raw = localStorage.getItem("kesisim90_stats_v4");
+        if (raw) {
+          var p = JSON.parse(raw);
+          return {
+            bestScore: p.bestScore || 0,
+            bestStreak: p.bestStreak || 0,
+            totalCorrect: p.totalCorrect || 0
+          };
+        }
+      } catch (e) {}
+      return { bestScore: 0, bestStreak: 0, totalCorrect: 0 };
+    }
+
+    function saveStats() {
+      try { localStorage.setItem("kesisim90_stats_v4", JSON.stringify(stats)); } catch (e) {}
+    }
+
+    var settings = loadSettings();
+    var stats = loadStats();
+    var audioCtx = null;
+    var musicTimer = null;
+    var musicStep = 0;
+    var musicNotes = [220, 261.63, 329.63, 392, 329.63, 293.66, 261.63, 246.94];
+
+    function t(key) {
+      var dict = I18N[settings.lang] || I18N.tr;
+      return dict[key] || I18N.tr[key] || key;
+    }
+
+    function ensureAudioCtx() {
+      try {
+        if (!audioCtx) {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playTone(freq, dur, type, vol) {
+      if (!settings.sfx) return;
+      try {
+        var ctx = ensureAudioCtx();
+        if (!ctx) return;
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = type || "sine";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(vol || 0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function sfxClick() { playTone(520, 0.06, "triangle", 0.06); }
+    function sfxTick() { playTone(680, 0.04, "sine", 0.04); }
+    function sfxCorrect() { playTone(587, 0.12, "triangle", 0.09); setTimeout(function () { playTone(880, 0.22, "triangle", 0.1); }, 85); }
+    function sfxWrong() { playTone(220, 0.18, "sawtooth", 0.07); setTimeout(function () { playTone(165, 0.24, "sawtooth", 0.06); }, 110); }
+    function sfxIntro() {
+      playTone(392, 0.18, "sine", 0.05);
+      setTimeout(function () { playTone(587.33, 0.3, "triangle", 0.05); }, 110);
+    }
+    function sfxFanfare() {
+      playTone(523, 0.12, "triangle", 0.09);
+      setTimeout(function () { playTone(659, 0.12, "triangle", 0.09); }, 90);
+      setTimeout(function () { playTone(784, 0.14, "triangle", 0.1); }, 180);
+      setTimeout(function () { playTone(1046, 0.28, "triangle", 0.11); }, 280);
+    }
+
+    function startBgMusic() {
+      stopBgMusic();
+      if (!settings.music || settings.musicVol <= 0) return;
+      musicTimer = setInterval(function () {
+        if (!settings.music || settings.musicVol <= 0) return;
+        try {
+          if (!audioCtx || audioCtx.state !== "running") return;
+          var freq = musicNotes[musicStep % musicNotes.length];
+          musicStep++;
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          var amp = (settings.musicVol / 100) * 0.028;
+          osc.type = "sine";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+          gain.gain.linearRampToValueAtTime(amp, audioCtx.currentTime + 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.55);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(); osc.stop(audioCtx.currentTime + 0.58);
+        } catch (e) {}
+      }, 620);
+    }
+
+    function stopBgMusic() {
+      if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+    }
+
+    function vibrate(pattern) {
+      if (!settings.haptics) return;
+      try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}
+    }
+
+    function updateSoundIcons() {
+      var muted = !settings.sfx && !settings.music;
+      var btns = document.querySelectorAll(".sound-toggle-btn");
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].innerHTML = muted ? ICONS.soundOff : ICONS.soundOn;
+        btns[i].classList.toggle("is-muted", muted);
+      }
+    }
+
+    function updateHomeStats() {
+      document.getElementById("stat-best-score").textContent = stats.bestScore;
+      document.getElementById("stat-best-streak").textContent = stats.bestStreak;
+      document.getElementById("stat-total-correct").textContent = stats.totalCorrect;
+    }
+
+    function syncDefaultTimeButtons() {
+      soloCfg.time = settings.defaultTime;
+      p2Cfg.time = settings.defaultTime;
+      document.querySelectorAll("[data-solo-opt='time'] .pill-btn").forEach(function (b) {
+        b.classList.toggle("active", Number(b.getAttribute("data-val")) === settings.defaultTime);
+      });
+      document.querySelectorAll("[data-p2-opt='time'] .pill-btn").forEach(function (b) {
+        b.classList.toggle("active", Number(b.getAttribute("data-val")) === settings.defaultTime);
+      });
+      document.querySelectorAll("[data-set-time]").forEach(function (b) {
+        b.classList.toggle("active", Number(b.getAttribute("data-set-time")) === settings.defaultTime);
+      });
+    }
+
+    function applyLanguage() {
+      var el;
+      document.documentElement.lang = settings.lang;
+
+      var mapText = {
+        "stat-best-score-lbl": "bestScore",
+        "stat-best-streak-lbl": "bestStreak",
+        "stat-total-correct-lbl": "totalCorrect",
+        "home-solo-title": "soloTitle",
+        "home-solo-sub": "soloSub",
+        "home-2p-title": "p2Title",
+        "home-2p-sub": "p2Sub",
+        "home-about-lbl": "about",
+        "solo-setup-title": "soloTitle",
+        "solo-lbl-match": "matchType",
+        "solo-lbl-mode": "answerMode",
+        "solo-lbl-time": "roundTime",
+        "solo-lbl-pool": "pool",
+        "btn-start-solo": "start",
+        "p2-setup-title": "p2Title",
+        "p2-lbl-match": "matchType",
+        "p2-lbl-time": "roundTime",
+        "p2-lbl-pool": "pool",
+        "p2-lbl-target": "targetScore",
+        "btn-start-2p": "start",
+        "btn-solo-submit": "submit",
+        "over-new-record": "newRecord",
+        "over-total-lbl": "totalScore",
+        "over-streak-lbl": "bestStreak",
+        "over-correct-lbl": "correctRound",
+        "btn-over-menu": "menu",
+        "btn-over-retry": "retry",
+        "about-credit": "aboutCredit",
+        "about-clubs-label": "aboutClubs",
+        "about-players-label": "aboutPlayers",
+        "about-data-note": "aboutData",
+        "about-legal-note": "aboutLegal",
+        "about-support-label": "aboutSupport",
+        "btn-close-about": "close",
+        "settings-title": "settings",
+        "btn-close-settings": "close",
+        "set-lbl-music": "music",
+        "set-lbl-volume": "musicVol",
+        "set-lbl-sfx": "sfx",
+        "set-lbl-haptics": "haptics",
+        "set-lbl-hint": "showHint",
+        "set-lbl-lang": "language",
+        "set-lbl-time": "defaultTime",
+        "btn-replay-intro": "replayIntro",
+        "btn-reset-stats": "resetStats",
+        "reset-confirm-msg": "resetConfirm",
+        "btn-reset-no": "cancel",
+        "btn-reset-yes": "confirmReset"
+      };
+      Object.keys(mapText).forEach(function (id) {
+        el = document.getElementById(id);
+        if (el) el.textContent = t(mapText[id]);
+      });
+
+      var skip = document.querySelector(".intro-skip-hint");
+      if (skip) skip.textContent = t("skipHint");
+      var howto = document.getElementById("about-howto");
+      if (howto) howto.innerHTML = t("aboutHowto");
+      var typeInp = document.getElementById("solo-type-input");
+      if (typeInp) typeInp.placeholder = t("typePlaceholder");
+
+      document.querySelectorAll("[data-i18n]").forEach(function (node) {
+        node.textContent = t(node.getAttribute("data-i18n"));
+      });
+      document.querySelectorAll("[data-set-lang]").forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-set-lang") === settings.lang);
+      });
+      document.querySelectorAll("[data-set-time]").forEach(function (b) {
+        var v = Number(b.getAttribute("data-set-time"));
+        b.textContent = v === 0 ? "∞" : t("t" + v);
+      });
+
+      if (document.getElementById("screen-solo").classList.contains("active") && solo.currentPair) {
+        renderSoloHUD();
+        renderMatchupCards(solo.currentPair);
+      }
+      if (document.getElementById("screen-2p").classList.contains("active")) {
+        render2P();
+      }
+    }
+
+    function showScreen(id) {
+      var screens = document.querySelectorAll(".screen");
+      for (var i = 0; i < screens.length; i++) screens[i].classList.remove("active");
+      var target = document.getElementById(id);
+      if (target) target.classList.add("active");
+      document.body.classList.toggle("mode-2p-active", id === "screen-2p");
+      if (id === "screen-home") updateHomeStats();
+    }
+
+    // ==================== 6. EFEKTLER (YILDIZ, UÇAN PUAN, KONFETİ) ====================
+    function spawnFloatingPill(el, text, cls) {
+      var layer = document.getElementById("floating-layer");
+      if (!layer || !el) return;
+      var rect = el.getBoundingClientRect();
+      var pill = document.createElement("div");
+      pill.className = "float-pill " + (cls || "ok");
+      pill.textContent = text;
+      pill.style.left = (rect.left + rect.width * 0.5) + "px";
+      pill.style.top = (rect.top + rect.height * 0.28) + "px";
+      layer.appendChild(pill);
+      setTimeout(function () { if (pill.parentNode) pill.parentNode.removeChild(pill); }, 950);
+    }
+
+    function burstStars(el, count) {
+      if (!el) return;
+      count = count || 8;
+      var rect = el.getBoundingClientRect();
+      var cx = rect.left + rect.width * 0.85;
+      var cy = rect.top + rect.height * 0.5;
+      var starSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="#FDB912" stroke="#C46A3B" stroke-width="1.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+      for (var i = 0; i < count; i++) {
+        var s = document.createElement("div");
+        s.className = "star-particle";
+        s.innerHTML = starSvg;
+        s.style.left = (cx - 7) + "px";
+        s.style.top = (cy - 7) + "px";
+        document.body.appendChild(s);
+        var angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        var dist = 28 + Math.random() * 40;
+        var dx = Math.cos(angle) * dist;
+        var dy = Math.sin(angle) * dist;
+        if (s.animate) {
+          s.animate([
+            { transform: "translate(0,0) scale(0.4) rotate(0deg)", opacity: 1 },
+            { transform: "translate(" + dx + "px," + dy + "px) scale(1.1) rotate(" + (110 + i * 22) + "deg)", opacity: 0 }
+          ], { duration: 640 + Math.random() * 180, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" });
+        }
+        (function (node) {
+          setTimeout(function () { if (node && node.parentNode) node.parentNode.removeChild(node); }, 900);
+        })(s);
+      }
+    }
+
+    function resizeFxCanvas() {
+      var canvas = document.getElementById("fx-canvas");
+      if (!canvas) return;
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function fireConfetti() {
+      var canvas = document.getElementById("fx-canvas");
+      if (!canvas) return;
+      var ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      resizeFxCanvas();
+      var colors = ["#FDB912", "#E28755", "#FFFFFF", "#3B7A57"];
+      var parts = [];
+      for (var i = 0; i < 24; i++) {
+        parts.push({
+          x: canvas.width * (0.35 + Math.random() * 0.3),
+          y: canvas.height * 0.36,
+          vx: (Math.random() - 0.5) * 7,
+          vy: -3.2 - Math.random() * 5.8,
+          size: 4 + Math.random() * 4,
+          color: colors[i % colors.length],
+          life: 32 + Math.floor(Math.random() * 18)
+        });
+      }
+      var frame = 0;
+      function tick() {
+        frame++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        var alive = false;
+        for (var i = 0; i < parts.length; i++) {
+          var p = parts[i];
+          if (p.life <= 0) continue;
+          alive = true;
+          p.x += p.vx; p.y += p.vy; p.vy += 0.28; p.life--;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.size, p.size * 0.7);
+        }
+        if (alive && frame < 68) requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    // ==================== 7. AÇILIŞ ANİMASYONU ====================
+    var introTimers = [];
+    function clearIntroTimers() {
+      while (introTimers.length) clearTimeout(introTimers.pop());
+    }
+
+    function playIntroSplash(playSound) {
+      var splash = document.getElementById("intro-splash");
+      if (!splash) return;
+      clearIntroTimers();
+      splash.classList.remove("closing", "hidden-done");
+      // Animasyonları yeniden başlatmak için yeniden akış
+      splash.querySelectorAll(".intro-leaf, .intro-game-title, .intro-studio, .intro-skip-hint").forEach(function (node) {
+        node.style.animation = "none";
+        void node.offsetWidth;
+        node.style.animation = "";
+      });
+      if (playSound) sfxIntro();
+
+      var closed = false;
+      function closeSplash() {
+        if (closed) return;
+        closed = true;
+        clearIntroTimers();
+        splash.classList.add("closing");
+        introTimers.push(setTimeout(function () {
+          splash.classList.add("hidden-done");
+        }, 420));
+      }
+
+      splash.onclick = function () {
+        ensureAudioCtx();
+        startBgMusic();
+        closeSplash();
+      };
+
+      introTimers.push(setTimeout(closeSplash, 1550));
+      // Güvenlik ağı: ne olursa olsun ekran kilitli kalmaz
+      introTimers.push(setTimeout(function () {
+        splash.classList.add("hidden-done");
+      }, 2200));
+    }
+
+    // ==================== 8. AKILLI ÇELDİRİCİ MOTORU (TIER 1A / 1B) ====================
+    function getSmartDistractors(pairObj, matchType, correctPlayer) {
+      var isCC = matchType === "club_club";
+      // Hiçbir çeldirici HER İKİ hedefte birden oynamış olamaz
+      var validPool = PLAYERS.filter(function (p) {
+        if (p.id === correctPlayer.id) return false;
+        if (isCC) return !(p.clubs.indexOf(pairObj.club1) !== -1 && p.clubs.indexOf(pairObj.club2) !== -1);
+        return !(p.clubs.indexOf(pairObj.club) !== -1 && p.country === pairObj.country);
+      });
+
+      var tierA = [];
+      var tierB = [];
+      var others = [];
+      for (var i = 0; i < validPool.length; i++) {
+        var pl = validPool[i];
+        if (isCC) {
+          var h1 = pl.clubs.indexOf(pairObj.club1) !== -1;
+          var h2 = pl.clubs.indexOf(pairObj.club2) !== -1;
+          if (h1 && !h2) tierA.push(pl);
+          else if (h2 && !h1) tierB.push(pl);
+          else others.push(pl);
+        } else {
+          var hc = pl.clubs.indexOf(pairObj.club) !== -1;
+          var hu = pl.country === pairObj.country;
+          if (hc && !hu) tierA.push(pl);
+          else if (hu && !hc) tierB.push(pl);
+          else others.push(pl);
+        }
+      }
+
+      tierA = shuffle(tierA);
+      tierB = shuffle(tierB);
+      others = shuffle(others);
+
+      var out = [];
+      var pickAFirst = Math.random() < 0.5;
+      // İki taraftan dengeli gerçek kulüp/ülke oyuncuları seçerek oyunu anlamlı & zor tut
+      var order = pickAFirst ? [tierA, tierB, tierA] : [tierB, tierA, tierB];
+      for (var j = 0; j < 3; j++) {
+        var primary = order[j];
+        if (primary.length > 0 && Math.random() < 0.9) {
+          out.push(primary.shift());
+        } else if (tierA.length > 0) {
+          out.push(tierA.shift());
+        } else if (tierB.length > 0) {
+          out.push(tierB.shift());
+        } else if (others.length > 0) {
+          out.push(others.shift());
+        }
+      }
+      return out;
+    }
+
+    // ==================== 9. SOLO OYUN MOTORU ====================
+    var soloCfg = { matchType: "club_club", mode: "mcq", time: settings.defaultTime, pool: "ALL" };
+    var solo = {
+      score: 0, streak: 0, bestStreak: 0, lives: 3, passes: 2,
+      round: 0, correct: 0, answered: false, hintUsed: false,
+      timeLeft: 12, timerId: null, advanceTimer: null, paused: false,
+      currentPair: null, correctPlayer: null,
+      history: [], recentPairKeys: [], recentClubs: []
+    };
+
+    function clearSoloTimers() {
+      if (solo.timerId) { clearInterval(solo.timerId); solo.timerId = null; }
+      if (solo.advanceTimer) { clearTimeout(solo.advanceTimer); solo.advanceTimer = null; }
+    }
+
+    function renderSoloHUD() {
+      document.getElementById("solo-score-badge").textContent = solo.score + " " + t("scorePts");
+      var sBadge = document.getElementById("solo-streak-badge");
+      sBadge.textContent = t("streak") + ": " + solo.streak;
+      sBadge.classList.toggle("badge-gold", solo.streak >= 3);
+
+      var livesHtml = "";
+      for (var i = 0; i < 3; i++) livesHtml += i < solo.lives ? ICONS.heartFull : ICONS.heartEmpty;
+      document.getElementById("solo-lives-wrap").innerHTML = livesHtml;
+      document.getElementById("solo-round-label").textContent = t("round") + " " + solo.round;
+
+      var hintBtn = document.getElementById("btn-solo-hint");
+      hintBtn.classList.toggle("hidden", !settings.showHint);
+      hintBtn.innerHTML = ICONS.bulb + " <span>" + t("hint") + "</span>";
+      hintBtn.disabled = solo.hintUsed || solo.answered;
+      if (!settings.showHint) document.getElementById("solo-hint-box").classList.add("hidden");
+
+      var passBtn = document.getElementById("btn-solo-pass");
+      passBtn.innerHTML = ICONS.skip + " <span>" + t("pass") + " (" + solo.passes + ")</span>";
+      passBtn.disabled = solo.passes <= 0 || solo.answered;
+    }
+
+    function filterPairPool() {
+      var isCC = soloCfg.matchType === "club_club";
+      var source = isCC ? ALL_CLUB_PAIRS : ALL_PAIRS;
+      var pool = soloCfg.pool;
+      var filtered = source.filter(function (item) {
+        if (!item.players || item.players.length === 0) return false;
+        if (pool === "ALL") return true;
+        if (isCC) {
+          var c1 = CLUBS[item.club1];
+          var c2 = CLUBS[item.club2];
+          if (!c1 || !c2) return false;
+          return pool === "TR" ? (c1.reg === "TR" || c2.reg === "TR") : (c1.reg === "EU" && c2.reg === "EU");
+        }
+        var c = CLUBS[item.club];
+        if (!c) return false;
+        return pool === "TR" ? c.reg === "TR" : c.reg === "EU";
+      });
+      return filtered.length > 0 ? filtered : source;
+    }
+
+    function pickNextSoloPair() {
+      var isCC = soloCfg.matchType === "club_club";
+      var pool = filterPairPool();
+      var candidates = pool.filter(function (item) {
+        var key = isCC ? (item.club1 + "|" + item.club2) : (item.club + "|" + item.country);
+        if (solo.recentPairKeys.indexOf(key) !== -1) return false;
+        var c1 = isCC ? item.club1 : item.club;
+        var c2 = isCC ? item.club2 : null;
+        if (solo.recentClubs.indexOf(c1) !== -1) return false;
+        if (c2 && solo.recentClubs.indexOf(c2) !== -1) return false;
+        return true;
+      });
+      if (candidates.length === 0) {
+        solo.recentPairKeys = [];
+        solo.recentClubs = [];
+        candidates = pool;
+      }
+      var chosen = candidates[Math.floor(Math.random() * candidates.length)];
+      var key = isCC ? (chosen.club1 + "|" + chosen.club2) : (chosen.club + "|" + chosen.country);
+      solo.recentPairKeys.push(key);
+      if (solo.recentPairKeys.length > 18) solo.recentPairKeys.shift();
+      solo.recentClubs.push(isCC ? chosen.club1 : chosen.club);
+      if (isCC) solo.recentClubs.push(chosen.club2);
+      while (solo.recentClubs.length > 10) solo.recentClubs.shift();
+      return chosen;
+    }
+
+    function renderMatchupCards(pair) {
+      var left = document.getElementById("solo-left-card");
+      var right = document.getElementById("solo-right-card");
+      if (soloCfg.matchType === "club_club") {
+        var c1 = CLUBS[pair.club1];
+        var c2 = CLUBS[pair.club2];
+        left.innerHTML = shieldSVG(c1, 56) + '<div style="margin-top:8px;font-size:14px;font-weight:800;color:var(--petrol);">' + c1.name + '</div><div style="margin-top:3px;font-size:10.5px;font-weight:700;color:var(--muted);display:inline-flex;align-items:center;gap:3px;">' + ICONS.shield + ' ' + t("clubTag") + '</div>';
+        right.innerHTML = shieldSVG(c2, 56) + '<div style="margin-top:8px;font-size:14px;font-weight:800;color:var(--petrol);">' + c2.name + '</div><div style="margin-top:3px;font-size:10.5px;font-weight:700;color:var(--muted);display:inline-flex;align-items:center;gap:3px;">' + ICONS.shield + ' ' + t("clubTag") + '</div>';
+      } else {
+        var club = CLUBS[pair.club];
+        var cname = COUNTRIES[pair.country] || pair.country;
+        left.innerHTML = shieldSVG(club, 56) + '<div style="margin-top:8px;font-size:14px;font-weight:800;color:var(--petrol);">' + club.name + '</div><div style="margin-top:3px;font-size:10.5px;font-weight:700;color:var(--muted);display:inline-flex;align-items:center;gap:3px;">' + ICONS.shield + ' ' + t("clubTag") + '</div>';
+        right.innerHTML = flagSVG(pair.country, 64, 42) + '<div style="margin-top:10px;font-size:14px;font-weight:800;color:var(--petrol);">' + cname + '</div><div style="margin-top:3px;font-size:10.5px;font-weight:700;color:var(--muted);display:inline-flex;align-items:center;gap:3px;">' + ICONS.flag + ' ' + t("countryTag") + '</div>';
+      }
+    }
+
+    function startSoloTimer() {
+      if (solo.timerId) { clearInterval(solo.timerId); solo.timerId = null; }
+      var fill = document.getElementById("solo-timer-fill");
+      var text = document.getElementById("solo-time-text");
+      if (soloCfg.time === 0) {
+        fill.style.width = "100%";
+        fill.classList.remove("timer-urgent");
+        text.textContent = "∞";
+        return;
+      }
+      solo.timeLeft = soloCfg.time;
+      var lastSec = Math.ceil(solo.timeLeft);
+      fill.style.width = "100%";
+      fill.classList.remove("timer-urgent");
+      text.textContent = solo.timeLeft.toFixed(1) + " " + t("timeUnit");
+
+      solo.timerId = setInterval(function () {
+        if (solo.paused || solo.answered) return;
+        solo.timeLeft -= 0.1;
+        if (solo.timeLeft <= 0) {
+          solo.timeLeft = 0;
+          clearInterval(solo.timerId); solo.timerId = null;
+          fill.style.width = "0%";
+          text.textContent = "0.0 " + t("timeUnit");
+          handleSoloAnswer(null, true, null);
+          return;
+        }
+        var pct = (solo.timeLeft / soloCfg.time) * 100;
+        fill.style.width = pct + "%";
+        fill.classList.toggle("timer-urgent", solo.timeLeft <= 3.5);
+        text.textContent = solo.timeLeft.toFixed(1) + " " + t("timeUnit");
+        var sec = Math.ceil(solo.timeLeft);
+        if (sec < lastSec && sec <= 3) { lastSec = sec; sfxTick(); }
+      }, 100);
+    }
+
+    function nextSoloRound() {
+      clearSoloTimers();
+      solo.round++;
+      solo.answered = false;
+      solo.hintUsed = false;
+
+      var pair = pickNextSoloPair();
+      solo.currentPair = pair;
+      solo.correctPlayer = pair.players[Math.floor(Math.random() * pair.players.length)];
+
+      renderSoloHUD();
+      renderMatchupCards(pair);
+      document.getElementById("solo-hint-box").classList.add("hidden");
+
+      var mcqArea = document.getElementById("solo-mcq-area");
+      var typeArea = document.getElementById("solo-type-area");
+      var typeStatus = document.getElementById("solo-type-status");
+      typeStatus.classList.add("hidden");
+      typeStatus.textContent = "";
+
+      if (soloCfg.mode === "mcq") {
+        mcqArea.classList.remove("hidden");
+        typeArea.classList.add("hidden");
+        var distractors = getSmartDistractors(pair, soloCfg.matchType, solo.correctPlayer);
+        var opts = shuffle([solo.correctPlayer].concat(distractors));
+        var letters = ["A", "B", "C", "D"];
+        mcqArea.innerHTML = "";
+        opts.forEach(function (pl, idx) {
+          var btn = document.createElement("button");
+          btn.className = "opt-btn";
+          btn.setAttribute("data-pid", String(pl.id));
+          btn.innerHTML = '<span class="opt-letter">' + letters[idx] + '</span><span style="flex:1;">' + pl.name + '</span><span class="opt-state-icon"></span>';
+          btn.addEventListener("click", function () {
+            if (!solo.answered) handleSoloAnswer(pl, false, btn);
+          });
+          mcqArea.appendChild(btn);
+        });
+      } else {
+        mcqArea.classList.add("hidden");
+        typeArea.classList.remove("hidden");
+        var inp = document.getElementById("solo-type-input");
+        inp.value = "";
+        inp.disabled = false;
+        inp.classList.remove("state-ok", "state-bad", "shake-anim");
+        document.getElementById("btn-solo-submit").disabled = false;
+        document.getElementById("solo-ac-list").innerHTML = "";
+        setTimeout(function () { if (!solo.answered) inp.focus(); }, 160);
+      }
+
+      startSoloTimer();
+    }
+
+    function calcStreakPoints(streak) {
+      if (streak >= 6) return 300;
+      if (streak >= 3) return 200;
+      return 100;
+    }
+
+    function handleSoloAnswer(pickedPlayer, isTimeout, clickedBtn) {
+      if (solo.answered) return;
+      solo.answered = true;
+      if (solo.timerId) { clearInterval(solo.timerId); solo.timerId = null; }
+
+      var isCorrect = false;
+      var matchedPlayer = solo.correctPlayer;
+      if (!isTimeout && pickedPlayer) {
+        if (soloCfg.mode === "mcq") {
+          isCorrect = (pickedPlayer.id === solo.correctPlayer.id);
+          matchedPlayer = isCorrect ? pickedPlayer : solo.correctPlayer;
+        } else {
+          for (var i = 0; i < solo.currentPair.players.length; i++) {
+            if (solo.currentPair.players[i].id === pickedPlayer.id) {
+              isCorrect = true;
+              matchedPlayer = solo.currentPair.players[i];
+              break;
+            }
+          }
+        }
+      }
+
+      var labelStr = soloCfg.matchType === "club_club"
+        ? (CLUBS[solo.currentPair.club1].name + " × " + CLUBS[solo.currentPair.club2].name)
+        : (CLUBS[solo.currentPair.club].name + " × " + COUNTRIES[solo.currentPair.country]);
+
+      var earned = 0;
+      if (isCorrect) {
+        solo.streak++;
+        if (solo.streak > solo.bestStreak) solo.bestStreak = solo.streak;
+        solo.correct++;
+        earned = calcStreakPoints(solo.streak);
+        solo.score += earned;
+        sfxCorrect();
+        vibrate(25);
+      } else {
+        solo.streak = 0;
+        solo.lives--;
+        sfxWrong();
+        vibrate([45, 35, 45]);
+      }
+
+      solo.history.unshift({ label: labelStr, player: matchedPlayer.name, ok: isCorrect });
+      renderSoloHUD();
+
+      if (isCorrect && solo.streak >= 3) {
+        var sBadge = document.getElementById("solo-streak-badge");
+        sBadge.classList.remove("streak-pulse");
+        void sBadge.offsetWidth;
+        sBadge.classList.add("streak-pulse");
+        if (solo.streak % 3 === 0) fireConfetti();
+      }
+
+      // Kutu yok: sadece şık/giriş vurgusu, ikon, uçan puan ve yıldızlar
+      if (soloCfg.mode === "mcq") {
+        var btns = document.querySelectorAll("#solo-mcq-area .opt-btn");
+        var correctEl = null;
+        btns.forEach(function (b) {
+          b.disabled = true;
+          var pid = Number(b.getAttribute("data-pid"));
+          var icWrap = b.querySelector(".opt-state-icon");
+          if (pid === solo.correctPlayer.id) {
+            b.classList.add("correct");
+            if (icWrap) icWrap.innerHTML = ICONS.check;
+            correctEl = b;
+          } else if (clickedBtn && b === clickedBtn && !isCorrect) {
+            b.classList.add("wrong", "shake-anim");
+            if (icWrap) icWrap.innerHTML = ICONS.cross;
+          } else {
+            b.classList.add("dimmed");
+          }
+        });
+        if (isCorrect && correctEl) {
+          spawnFloatingPill(correctEl, "+" + earned, earned >= 200 ? "gold" : "ok");
+          if (solo.streak >= 3) burstStars(correctEl, 10);
+        } else if (clickedBtn) {
+          spawnFloatingPill(clickedBtn, isTimeout ? t("timeOutShort") : "×", "bad");
+        } else if (isTimeout && correctEl) {
+          spawnFloatingPill(correctEl, t("timeOutShort"), "bad");
+        }
+      } else {
+        var inp = document.getElementById("solo-type-input");
+        var st = document.getElementById("solo-type-status");
+        inp.disabled = true;
+        document.getElementById("btn-solo-submit").disabled = true;
+        document.getElementById("solo-ac-list").innerHTML = "";
+        st.classList.remove("hidden");
+        if (isCorrect) {
+          inp.classList.add("state-ok");
+          st.style.background = "var(--ok-bg)";
+          st.style.color = "var(--ok)";
+          st.textContent = "✓ " + matchedPlayer.name + "  (+" + earned + ")";
+          spawnFloatingPill(inp, "+" + earned, earned >= 200 ? "gold" : "ok");
+          if (solo.streak >= 3) burstStars(inp, 10);
+        } else {
+          inp.classList.add("state-bad", "shake-anim");
+          st.style.background = "var(--bad-bg)";
+          st.style.color = "var(--bad)";
+          st.textContent = (isTimeout ? t("timeOutShort") + " • " : "× ") + t("answerPrefix") + " " + solo.correctPlayer.name;
+        }
+      }
+
+      var delay = isCorrect ? 1050 : 1450;
+      solo.advanceTimer = setTimeout(function () {
+        solo.advanceTimer = null;
+        if (!document.getElementById("screen-solo").classList.contains("active")) return;
+        if (solo.lives <= 0) finishSolo();
+        else nextSoloRound();
+      }, delay);
+    }
+
+    function finishSolo() {
+      clearSoloTimers();
+      var isNewRec = false;
+      if (solo.score > stats.bestScore) { stats.bestScore = solo.score; isNewRec = true; }
+      if (solo.bestStreak > stats.bestStreak) stats.bestStreak = solo.bestStreak;
+      stats.totalCorrect += solo.correct;
+      saveStats();
+
+      document.getElementById("over-score").textContent = solo.score;
+      document.getElementById("over-streak").textContent = solo.bestStreak;
+      document.getElementById("over-correct").textContent = solo.correct + "/" + solo.round;
+      document.getElementById("over-new-record").classList.toggle("hidden", !isNewRec);
+
+      var hist = document.getElementById("over-history");
+      hist.innerHTML = "";
+      solo.history.slice(0, 6).forEach(function (h) {
+        var row = document.createElement("div");
+        row.className = "card";
+        row.style.cssText = "padding:9px 12px; display:flex; align-items:center; justify-content:space-between; font-size:12.5px; border-radius:14px;";
+        row.innerHTML = '<div><strong style="color:var(--petrol);">' + h.label + '</strong><div style="color:var(--muted);font-size:11.5px;">' + h.player + '</div></div>'
+          + '<span style="color:' + (h.ok ? "var(--ok)" : "var(--bad)") + '; display:inline-flex;">' + (h.ok ? ICONS.check : ICONS.cross) + '</span>';
+        hist.appendChild(row);
+      });
+
+      showScreen("screen-solo-over");
+      if (isNewRec) { sfxFanfare(); fireConfetti(); }
+    }
+
+    function startSoloGame() {
+      ensureAudioCtx();
+      startBgMusic();
+      clearSoloTimers();
+      solo.score = 0; solo.streak = 0; solo.bestStreak = 0; solo.lives = 3; solo.passes = 2;
+      solo.round = 0; solo.correct = 0; solo.paused = false;
+      solo.history = []; solo.recentPairKeys = []; solo.recentClubs = [];
+      showScreen("screen-solo");
+      nextSoloRound();
+    }
+
+    // ==================== 10. 2 KİŞİLİK BÖLÜNMÜŞ EKRAN ====================
+    var p2Cfg = { matchType: "club_club", time: settings.defaultTime, pool: "ALL", target: 3 };
+    var p2 = {
+      round: 1, scores: [0, 0], picks: [null, null], cooldowns: [{}, {}],
+      filters: [{ q: "", reg: "ALL" }, { q: "", reg: "ALL" }],
+      phase: "pick", sharedPlayers: [], correctPlayer: null, options: [],
+      locked: false, winner: -1, lastRoundWinner: -1, timeLeft: 12,
+      timerId: null, advanceTimer: null, paused: false
+    };
+
+    function clear2PTimers() {
+      if (p2.timerId) { clearInterval(p2.timerId); p2.timerId = null; }
+      if (p2.advanceTimer) { clearTimeout(p2.advanceTimer); p2.advanceTimer = null; }
+    }
+
+    function findSharedPlayers(pick0, pick1, matchType) {
+      return PLAYERS.filter(function (pl) {
+        if (matchType === "club_club") {
+          return pl.clubs.indexOf(pick0) !== -1 && pl.clubs.indexOf(pick1) !== -1;
+        }
+        return pl.clubs.indexOf(pick0) !== -1 && pl.country === pick1;
+      });
+    }
+
+    function decCooldowns(cd) {
+      Object.keys(cd).forEach(function (k) {
+        cd[k]--;
+        if (cd[k] <= 0) delete cd[k];
+      });
+    }
+
+    function start2PMcqTimer() {
+      if (p2.timerId) { clearInterval(p2.timerId); p2.timerId = null; }
+      if (p2Cfg.time === 0) return;
+      p2.timeLeft = p2Cfg.time;
+      p2.timerId = setInterval(function () {
+        if (p2.paused || p2.locked || p2.phase !== "mcq") return;
+        p2.timeLeft -= 0.1;
+        var pct = Math.max(0, (p2.timeLeft / p2Cfg.time) * 100);
+        document.querySelectorAll(".p2-timer-fill").forEach(function (bar) {
+          bar.style.width = pct + "%";
+          bar.classList.toggle("timer-urgent", p2.timeLeft <= 3.5);
+        });
+        if (p2.timeLeft <= 0) {
+          clearInterval(p2.timerId); p2.timerId = null;
+          p2.locked = true;
+          sfxWrong();
+          document.querySelectorAll(".p-opt-btn").forEach(function (btn) {
+            btn.disabled = true;
+            var pid = Number(btn.getAttribute("data-pid"));
+            if (pid === p2.correctPlayer.id) btn.classList.add("correct");
+            else btn.classList.add("dimmed");
+          });
+          p2.advanceTimer = setTimeout(function () {
+            p2.advanceTimer = null;
+            if (!document.getElementById("screen-2p").classList.contains("active")) return;
+            decCooldowns(p2.cooldowns[0]); decCooldowns(p2.cooldowns[1]);
+            p2.round++; p2.picks = [null, null]; p2.phase = "pick"; p2.locked = false;
+            render2P();
+          }, 1200);
+        }
+      }, 100);
+    }
+
+    function render2P() {
+      document.getElementById("p2-strip-round").textContent = "T" + p2.round;
+      document.getElementById("p2-strip-score").textContent = p2.scores[0] + " - " + p2.scores[1];
+      renderPlayerZone(1, document.getElementById("p2-zone-top"));
+      renderPlayerZone(0, document.getElementById("p1-zone-bot"));
+    }
+
+    function renderPlayerZone(idx, zone) {
+      zone.innerHTML = "";
+      var isP1 = idx === 0;
+      var opp = 1 - idx;
+
+      if (p2.phase === "gameover") {
+        var won = p2.winner === idx;
+        zone.innerHTML = '<div class="card" style="margin:auto;width:90%;padding:20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;">'
+          + '<div style="color:' + (won ? "var(--copper)" : "var(--muted)") + ';">' + ICONS.trophy + '</div>'
+          + '<div style="font-size:21px;font-weight:800;color:var(--petrol);">' + (won ? t("youWin") : t("matchOver")) + '</div>'
+          + '<div style="font-size:15px;font-weight:700;color:var(--muted);">' + p2.scores[idx] + ' - ' + p2.scores[opp] + '</div>'
+          + (isP1 ? '<div style="display:flex;gap:8px;width:100%;margin-top:6px;"><button id="p2-end-menu" class="btn-white" style="flex:1;">' + t("menu") + '</button><button id="p2-end-retry" class="btn-copper" style="flex:1;min-height:44px;">' + t("retry") + '</button></div>' : '')
+          + '</div>';
+        if (isP1) {
+          document.getElementById("p2-end-menu").addEventListener("click", function () { clear2PTimers(); showScreen("screen-home"); });
+          document.getElementById("p2-end-retry").addEventListener("click", start2PGame);
+        }
+        return;
+      }
+
+      var header = document.createElement("div");
+      header.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;flex-shrink:0;";
+      var pickIsCountry = (p2Cfg.matchType === "club_country" && idx === 1);
+      header.innerHTML = '<span class="badge ' + (isP1 ? "badge-copper" : "") + '" style="font-size:10.5px;padding:3px 9px;">' + t("player") + ' ' + (idx + 1) + '</span>'
+        + '<span class="hud-sub" style="font-size:10.5px;font-weight:700;">' + (p2.phase === "pick" ? (pickIsCountry ? t("countryTag") : t("clubTag")) + " " + t("select") : "T" + p2.round) + '</span>';
+      zone.appendChild(header);
+
+      if (p2.phase === "pick") {
+        if (p2.picks[idx] !== null) {
+          var chosen = p2.picks[idx];
+          var vis = pickIsCountry ? flagSVG(chosen, 52, 34) : shieldSVG(CLUBS[chosen], 50);
+          var lbl = pickIsCountry ? COUNTRIES[chosen] : CLUBS[chosen].name;
+          var waitBox = document.createElement("div");
+          waitBox.className = "card";
+          waitBox.style.cssText = "margin:auto;padding:16px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;";
+          waitBox.innerHTML = vis + '<div style="font-size:14px;font-weight:800;color:var(--petrol);">' + lbl + '</div><div style="font-size:11.5px;font-weight:700;color:var(--copper);">' + t("pickReady") + '</div><div style="font-size:11px;color:var(--muted);">' + t("waitOpp") + '</div>';
+          zone.appendChild(waitBox);
+          return;
+        }
+
+        if (!pickIsCountry) {
+          var fRow = document.createElement("div");
+          fRow.className = "p-filter-row";
+          var inp = document.createElement("input");
+          inp.type = "text"; inp.className = "p-search"; inp.placeholder = t("searchClub");
+          inp.value = p2.filters[idx].q;
+          inp.addEventListener("input", function (e) {
+            p2.filters[idx].q = e.target.value;
+            renderPickGrid(idx, pickIsCountry, grid);
+          });
+          fRow.appendChild(inp);
+          [["ALL", t("tabAll")], ["TR", "TR"], ["EU", t("tabEU")]].forEach(function (tab) {
+            var tb = document.createElement("button");
+            tb.className = "p-tab" + (p2.filters[idx].reg === tab[0] ? " active" : "");
+            tb.textContent = tab[1];
+            tb.addEventListener("click", function () {
+              sfxClick(); p2.filters[idx].reg = tab[0]; renderPlayerZone(idx, zone);
+            });
+            fRow.appendChild(tb);
+          });
+          zone.appendChild(fRow);
+        }
+
+        var grid = document.createElement("div");
+        grid.className = "pick-grid" + (pickIsCountry ? " countries" : "");
+        zone.appendChild(grid);
+        renderPickGrid(idx, pickIsCountry, grid);
+        return;
+      }
+
+      if (p2.phase === "var_fail") {
+        var vf = document.createElement("div");
+        vf.className = "card";
+        vf.style.cssText = "margin:auto;padding:16px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;max-width:92%;";
+        vf.innerHTML = '<div style="font-size:15px;font-weight:800;color:var(--copper);">' + t("varCheck") + '</div>'
+          + '<div style="font-size:12.5px;color:var(--petrol);font-weight:600;">' + t("varFail") + '</div>'
+          + '<button class="btn-copper repick-btn" style="min-height:40px;font-size:12.5px;padding:0 18px;">' + t("repick") + '</button>';
+        zone.appendChild(vf);
+        vf.querySelector(".repick-btn").addEventListener("click", function () {
+          sfxClick(); p2.picks = [null, null]; p2.phase = "pick"; render2P();
+        });
+        return;
+      }
+
+      if (p2.phase === "mcq") {
+        var mRow = document.createElement("div");
+        mRow.style.cssText = "display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:5px;flex-shrink:0;";
+        var c0 = CLUBS[p2.picks[0]];
+        var rightVis = p2Cfg.matchType === "club_club" ? shieldSVG(CLUBS[p2.picks[1]], 34) : flagSVG(p2.picks[1], 40, 26);
+        var rightName = p2Cfg.matchType === "club_club" ? CLUBS[p2.picks[1]].name : COUNTRIES[p2.picks[1]];
+        mRow.innerHTML = '<div class="card" style="padding:4px 8px;display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;border-radius:11px;">' + shieldSVG(c0, 30) + '<span>' + c0.name + '</span></div>'
+          + '<span style="color:#FFFFFF;font-weight:800;font-size:15px;text-shadow:var(--hud-shadow);">×</span>'
+          + '<div class="card" style="padding:4px 8px;display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;border-radius:11px;">' + rightVis + '<span>' + rightName + '</span></div>';
+        zone.appendChild(mRow);
+
+        if (p2Cfg.time > 0) {
+          var tWrap = document.createElement("div");
+          tWrap.className = "timer-track";
+          tWrap.style.cssText = "height:5px;margin-bottom:5px;flex-shrink:0;";
+          tWrap.innerHTML = '<div class="timer-fill p2-timer-fill"></div>';
+          zone.appendChild(tWrap);
+        }
+
+        var og = document.createElement("div");
+        og.className = "p-opt-grid";
+        p2.options.forEach(function (pl) {
+          var ob = document.createElement("button");
+          ob.className = "p-opt-btn";
+          ob.setAttribute("data-pid", String(pl.id));
+          ob.innerHTML = '<span>' + pl.name + '</span>';
+          ob.addEventListener("click", function () { handle2PAnswer(idx, pl, ob); });
+          og.appendChild(ob);
+        });
+        zone.appendChild(og);
+      }
+    }
+
+    function renderPickGrid(idx, pickIsCountry, grid) {
+      grid.innerHTML = "";
+      if (!pickIsCountry) {
+        var f = p2.filters[idx];
+        var qn = normTR(f.q);
+        var keys = ALL_CLUB_KEYS.slice();
+        if (f.reg === "ALL" && p2Cfg.pool !== "ALL") {
+          keys = keys.filter(function (k) { return CLUBS[k].reg === p2Cfg.pool; });
+        }
+        keys = keys.filter(function (k) {
+          var c = CLUBS[k];
+          if ((f.reg === "TR" || f.reg === "EU") && c.reg !== f.reg) return false;
+          if (qn && normTR(c.name + " " + c.code).indexOf(qn) === -1) return false;
+          return true;
+        });
+        keys.forEach(function (k) {
+          var c = CLUBS[k];
+          var cd = p2.cooldowns[idx][k] || 0;
+          var btn = document.createElement("button");
+          btn.className = "pick-tile" + (cd > 0 ? " locked" : "");
+          btn.disabled = cd > 0;
+          btn.innerHTML = (cd > 0 ? '<span class="lock-badge">' + ICONS.lock + cd + '</span>' : '') + shieldSVG(c, 30) + '<span>' + c.code + '</span>';
+          btn.addEventListener("click", function () { submit2PPick(idx, k); });
+          grid.appendChild(btn);
+        });
+      } else {
+        ALL_COUNTRY_KEYS.forEach(function (code) {
+          var cd = p2.cooldowns[idx][code] || 0;
+          var btn = document.createElement("button");
+          btn.className = "pick-tile" + (cd > 0 ? " locked" : "");
+          btn.disabled = cd > 0;
+          btn.innerHTML = (cd > 0 ? '<span class="lock-badge">' + ICONS.lock + cd + '</span>' : '') + flagSVG(code, 30, 20) + '<span>' + COUNTRIES[code] + '</span>';
+          btn.addEventListener("click", function () { submit2PPick(idx, code); });
+          grid.appendChild(btn);
+        });
+      }
+    }
+
+    function submit2PPick(idx, key) {
+      sfxClick();
+      p2.picks[idx] = key;
+      if (p2.picks[0] !== null && p2.picks[1] !== null) {
+        var shared = findSharedPlayers(p2.picks[0], p2.picks[1], p2Cfg.matchType);
+        if (shared.length === 0) {
+          sfxWrong();
+          p2.phase = "var_fail";
+        } else {
+          p2.sharedPlayers = shared;
+          p2.correctPlayer = shared[Math.floor(Math.random() * shared.length)];
+          var pairObj = p2Cfg.matchType === "club_club"
+            ? { club1: p2.picks[0], club2: p2.picks[1] }
+            : { club: p2.picks[0], country: p2.picks[1] };
+          p2.options = shuffle([p2.correctPlayer].concat(getSmartDistractors(pairObj, p2Cfg.matchType, p2.correctPlayer)));
+          p2.locked = false;
+          p2.phase = "mcq";
+          render2P();
+          start2PMcqTimer();
+          return;
+        }
+      }
+      render2P();
+    }
+
+    function handle2PAnswer(playerIdx, pl, clickedBtn) {
+      if (p2.locked || p2.phase !== "mcq") return;
+      p2.locked = true;
+      if (p2.timerId) { clearInterval(p2.timerId); p2.timerId = null; }
+
+      var ok = (pl.id === p2.correctPlayer.id);
+      var winner = ok ? playerIdx : (1 - playerIdx);
+      p2.lastRoundWinner = winner;
+      p2.scores[winner]++;
+
+      if (ok) { sfxCorrect(); vibrate(30); burstStars(clickedBtn, 7); }
+      else { sfxWrong(); vibrate([40, 30, 40]); }
+
+      document.querySelectorAll(".p-opt-btn").forEach(function (b) {
+        b.disabled = true;
+        var pid = Number(b.getAttribute("data-pid"));
+        if (pid === p2.correctPlayer.id) b.classList.add("correct");
+        else if (!ok && pid === pl.id) b.classList.add("wrong", "shake-anim");
+        else b.classList.add("dimmed");
+      });
+
+      document.getElementById("p2-strip-score").textContent = p2.scores[0] + " - " + p2.scores[1];
+
+      p2.advanceTimer = setTimeout(function () {
+        p2.advanceTimer = null;
+        if (!document.getElementById("screen-2p").classList.contains("active")) return;
+        if (p2.scores[winner] >= p2Cfg.target) {
+          p2.winner = winner;
+          p2.phase = "gameover";
+          sfxFanfare();
+          fireConfetti();
+        } else {
+          decCooldowns(p2.cooldowns[0]); decCooldowns(p2.cooldowns[1]);
+          p2.cooldowns[0][p2.picks[0]] = 2;
+          p2.cooldowns[1][p2.picks[1]] = 2;
+          p2.round++; p2.picks = [null, null]; p2.phase = "pick"; p2.locked = false;
+        }
+        render2P();
+      }, 1150);
+    }
+
+    function start2PGame() {
+      ensureAudioCtx();
+      startBgMusic();
+      clear2PTimers();
+      p2.round = 1; p2.scores = [0, 0]; p2.picks = [null, null];
+      p2.cooldowns = [{}, {}]; p2.filters = [{ q: "", reg: "ALL" }, { q: "", reg: "ALL" }];
+      p2.phase = "pick"; p2.locked = false; p2.winner = -1; p2.paused = false;
+      showScreen("screen-2p");
+      render2P();
+    }
+
+    // ==================== 11. MODALLAR & OLAY BAĞLAYICILARI ====================
+    function syncSettingsUI() {
+      document.getElementById("btn-set-music").classList.toggle("on", settings.music);
+      document.getElementById("btn-set-sfx").classList.toggle("on", settings.sfx);
+      document.getElementById("btn-set-haptics").classList.toggle("on", settings.haptics);
+      document.getElementById("btn-set-hint").classList.toggle("on", settings.showHint);
+      document.getElementById("set-vol-slider").value = String(settings.musicVol);
+      document.getElementById("set-vol-val").textContent = settings.musicVol + "%";
+      document.getElementById("reset-confirm-row").classList.add("hidden");
+      syncDefaultTimeButtons();
+      updateSoundIcons();
+    }
+
+    function openSettings() {
+      sfxClick();
+      solo.paused = true; p2.paused = true;
+      syncSettingsUI();
+      var modal = document.getElementById("settings-modal");
+      modal.classList.add("active"); modal.setAttribute("aria-hidden", "false");
+    }
+
+    function closeSettings() {
+      sfxClick();
+      var modal = document.getElementById("settings-modal");
+      modal.classList.remove("active"); modal.setAttribute("aria-hidden", "true");
+      solo.paused = false; p2.paused = false;
+      if (document.getElementById("screen-solo").classList.contains("active") && solo.currentPair) {
+        renderSoloHUD();
+      }
+    }
+
+    function initApp() {
+      try {
+        resizeFxCanvas();
+        window.addEventListener("resize", resizeFxCanvas);
+
+        // SVG ikonlarını yerleştir
+        document.getElementById("btn-solo-setup-back").innerHTML = ICONS.back;
+        document.getElementById("btn-2p-setup-back").innerHTML = ICONS.back;
+        document.getElementById("btn-solo-exit").innerHTML = ICONS.back;
+        document.getElementById("btn-2p-exit").innerHTML = ICONS.back;
+        document.getElementById("icon-arrow-solo").innerHTML = ICONS.arrowR;
+        document.getElementById("icon-arrow-2p").innerHTML = ICONS.arrowR;
+        document.getElementById("icon-info-wrap").innerHTML = ICONS.info;
+        document.getElementById("over-trophy-wrap").innerHTML = ICONS.trophy;
+        document.querySelectorAll(".settings-open-btn").forEach(function (b) { b.innerHTML = ICONS.gear; });
+
+        // Hakkımızda dinamik kulüp/oyuncu sayıları
+        document.getElementById("about-clubs-count").textContent = String(Object.keys(CLUBS).length);
+        document.getElementById("about-players-count").textContent = String(PLAYERS.length);
+
+        syncSettingsUI();
+        applyLanguage();
+        updateHomeStats();
+
+        // Ses aç/kapa
+        document.querySelectorAll(".sound-toggle-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            ensureAudioCtx();
+            var anyOn = settings.sfx || settings.music;
+            settings.sfx = !anyOn;
+            settings.music = !anyOn;
+            saveSettings();
+            if (settings.music) startBgMusic(); else stopBgMusic();
+            updateSoundIcons();
+            if (settings.sfx) sfxClick();
+          });
+        });
+
+        // Ayarlar aç/kapa
+        document.querySelectorAll(".settings-open-btn").forEach(function (btn) {
+          btn.addEventListener("click", openSettings);
+        });
+        document.getElementById("btn-close-settings").addEventListener("click", closeSettings);
+        document.getElementById("settings-modal").addEventListener("click", function (e) {
+          if (e.target === this) closeSettings();
+        });
+
+        // Ayarlar kontrolleri
+        document.getElementById("btn-set-music").addEventListener("click", function () {
+          ensureAudioCtx();
+          settings.music = !settings.music;
+          this.classList.toggle("on", settings.music);
+          saveSettings(); updateSoundIcons();
+          if (settings.music) startBgMusic(); else stopBgMusic();
+          sfxClick();
+        });
+        document.getElementById("set-vol-slider").addEventListener("input", function () {
+          ensureAudioCtx();
+          settings.musicVol = Number(this.value);
+          document.getElementById("set-vol-val").textContent = settings.musicVol + "%";
+          saveSettings();
+          if (settings.music && settings.musicVol > 0) startBgMusic(); else stopBgMusic();
+        });
+        document.getElementById("btn-set-sfx").addEventListener("click", function () {
+          settings.sfx = !settings.sfx;
+          this.classList.toggle("on", settings.sfx);
+          saveSettings(); updateSoundIcons();
+          if (settings.sfx) sfxClick();
+        });
+        document.getElementById("btn-set-haptics").addEventListener("click", function () {
+          settings.haptics = !settings.haptics;
+          this.classList.toggle("on", settings.haptics);
+          saveSettings(); sfxClick();
+          if (settings.haptics) vibrate(25);
+        });
+        document.getElementById("btn-set-hint").addEventListener("click", function () {
+          settings.showHint = !settings.showHint;
+          this.classList.toggle("on", settings.showHint);
+          saveSettings(); sfxClick();
+        });
+        document.querySelectorAll("[data-set-lang]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            sfxClick();
+            settings.lang = b.getAttribute("data-set-lang");
+            saveSettings(); applyLanguage();
+          });
+        });
+        document.querySelectorAll("[data-set-time]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            sfxClick();
+            settings.defaultTime = Number(b.getAttribute("data-set-time"));
+            saveSettings(); syncDefaultTimeButtons();
+          });
+        });
+        document.getElementById("btn-replay-intro").addEventListener("click", function () {
+          closeSettings();
+          playIntroSplash(true);
+        });
+        document.getElementById("btn-reset-stats").addEventListener("click", function () {
+          sfxClick();
+          document.getElementById("reset-confirm-row").classList.remove("hidden");
+        });
+        document.getElementById("btn-reset-no").addEventListener("click", function () {
+          sfxClick();
+          document.getElementById("reset-confirm-row").classList.add("hidden");
+        });
+        document.getElementById("btn-reset-yes").addEventListener("click", function () {
+          sfxWrong();
+          stats = { bestScore: 0, bestStreak: 0, totalCorrect: 0 };
+          saveStats(); updateHomeStats();
+          document.getElementById("reset-confirm-row").classList.add("hidden");
+        });
+
+        // Hakkımızda modal
+        document.getElementById("btn-open-about").addEventListener("click", function () {
+          sfxClick();
+          var m = document.getElementById("about-modal");
+          m.classList.add("active"); m.setAttribute("aria-hidden", "false");
+        });
+        document.getElementById("btn-close-about").addEventListener("click", function () {
+          sfxClick();
+          var m = document.getElementById("about-modal");
+          m.classList.remove("active"); m.setAttribute("aria-hidden", "true");
+        });
+        document.getElementById("about-modal").addEventListener("click", function (e) {
+          if (e.target === this) {
+            this.classList.remove("active"); this.setAttribute("aria-hidden", "true");
+          }
+        });
+
+        // İlk etkileşimde AudioContext & müziği güvenli başlat
+        document.addEventListener("pointerdown", function onceAudio() {
+          ensureAudioCtx();
+          if (settings.music && settings.musicVol > 0) startBgMusic();
+          document.removeEventListener("pointerdown", onceAudio);
+        }, { passive: true });
+
+        // Navigasyon
+        document.getElementById("btn-go-solo-setup").addEventListener("click", function () { sfxClick(); showScreen("screen-solo-setup"); });
+        document.getElementById("btn-go-2p-setup").addEventListener("click", function () { sfxClick(); showScreen("screen-2p-setup"); });
+        document.getElementById("btn-solo-setup-back").addEventListener("click", function () { sfxClick(); showScreen("screen-home"); });
+        document.getElementById("btn-2p-setup-back").addEventListener("click", function () { sfxClick(); showScreen("screen-home"); });
+        document.getElementById("btn-solo-exit").addEventListener("click", function () { sfxClick(); clearSoloTimers(); showScreen("screen-home"); });
+        document.getElementById("btn-2p-exit").addEventListener("click", function () { sfxClick(); clear2PTimers(); showScreen("screen-home"); });
+        document.getElementById("btn-over-menu").addEventListener("click", function () { sfxClick(); showScreen("screen-home"); });
+        document.getElementById("btn-over-retry").addEventListener("click", function () { sfxClick(); startSoloGame(); });
+
+        // Kurulum pill seçimleri
+        document.querySelectorAll("[data-solo-opt]").forEach(function (grp) {
+          var key = grp.getAttribute("data-solo-opt");
+          grp.querySelectorAll(".pill-btn").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              sfxClick();
+              grp.querySelectorAll(".pill-btn").forEach(function (b) { b.classList.remove("active"); });
+              btn.classList.add("active");
+              var v = btn.getAttribute("data-val");
+              soloCfg[key] = (key === "time") ? Number(v) : v;
+            });
+          });
+        });
+
+        document.querySelectorAll("[data-p2-opt]").forEach(function (grp) {
+          var key = grp.getAttribute("data-p2-opt");
+          grp.querySelectorAll(".pill-btn").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              sfxClick();
+              grp.querySelectorAll(".pill-btn").forEach(function (b) { b.classList.remove("active"); });
+              btn.classList.add("active");
+              var v = btn.getAttribute("data-val");
+              p2Cfg[key] = (key === "time" || key === "target") ? Number(v) : v;
+            });
+          });
+        });
+
+        document.getElementById("btn-start-solo").addEventListener("click", function () { sfxClick(); startSoloGame(); });
+        document.getElementById("btn-start-2p").addEventListener("click", function () { sfxClick(); start2PGame(); });
+
+        // Solo ipucu & pas
+        document.getElementById("btn-solo-hint").addEventListener("click", function () {
+          if (solo.hintUsed || solo.answered || !settings.showHint) return;
+          sfxClick();
+          solo.hintUsed = true;
+          this.disabled = true;
+          var hb = document.getElementById("solo-hint-box");
+          hb.textContent = solo.correctPlayer.hint;
+          hb.classList.remove("hidden");
+        });
+
+        document.getElementById("btn-solo-pass").addEventListener("click", function () {
+          if (solo.passes <= 0 || solo.answered) return;
+          sfxClick();
+          solo.passes--;
+          nextSoloRound();
+        });
+
+        // Solo isim yazma + otomatik tamamlama
+        var typeInput = document.getElementById("solo-type-input");
+        var acList = document.getElementById("solo-ac-list");
+
+        function updateAC() {
+          acList.innerHTML = "";
+          if (solo.answered) return;
+          var q = normTR(typeInput.value);
+          if (q.length < 2) return;
+          var hits = PLAYERS.filter(function (pl) { return normTR(pl.name).indexOf(q) !== -1; }).slice(0, 6);
+          hits.forEach(function (pl) {
+            var item = document.createElement("button");
+            item.className = "ac-item";
+            item.innerHTML = '<span>' + pl.name + '</span><span style="font-size:11px;color:var(--muted);font-weight:700;">' + pl.country + '</span>';
+            item.addEventListener("click", function () {
+              typeInput.value = pl.name;
+              handleSoloAnswer(pl, false, null);
+            });
+            acList.appendChild(item);
+          });
+        }
+
+        function submitTyped() {
+          if (solo.answered) return;
+          var q = normTR(typeInput.value);
+          if (!q) return;
+          var exact = null;
+          for (var i = 0; i < solo.currentPair.players.length; i++) {
+            if (normTR(solo.currentPair.players[i].name) === q) { exact = solo.currentPair.players[i]; break; }
+          }
+          if (!exact) {
+            for (var j = 0; j < PLAYERS.length; j++) {
+              if (normTR(PLAYERS[j].name) === q) { exact = PLAYERS[j]; break; }
+            }
+          }
+          if (!exact) {
+            var partial = solo.currentPair.players.filter(function (pl) { return normTR(pl.name).indexOf(q) !== -1; });
+            if (partial.length === 1 && q.length >= 4) exact = partial[0];
+          }
+          handleSoloAnswer(exact, false, null);
+        }
+
+        typeInput.addEventListener("input", updateAC);
+        typeInput.addEventListener("keydown", function (e) { if (e.key === "Enter") submitTyped(); });
+        document.getElementById("btn-solo-submit").addEventListener("click", submitTyped);
+
+        // Açılış animasyonunu başlat
+        playIntroSplash(false);
+      } catch (err) {
+        var sp = document.getElementById("intro-splash");
+        if (sp) sp.classList.add("hidden-done");
+      }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initApp);
+    } else {
+      initApp();
+    }
+  })();
+  </script>
+</body>
+</html>
   </script>
 </body>
 </html>
